@@ -216,14 +216,18 @@ function words(main){
  if(!keys.length)return box.append("単語帳は空です。「読む」で単語をタップして追加しましょう。");
  const card=(k,toEn)=>({k,toEn});
  const start=ks=>{
-  const q=shuffle(ks.flatMap(k=>[card(k,true),card(k,false)])),missed=new Set;
+  const q=shuffle(ks.flatMap(k=>[card(k,true),card(k,false)])),missed=new Set,dueAtStart=new Set(ks.filter(k=>list[k].due<=Date.now()));
   (function next(){
    const c=q.shift();if(!c)return render();
    const w=list[c.k],alts=C.dict[c.k].split("|"),ja=alts[0];
    const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:c.toEn?"en":"ja",placeholder:c.toEn?`英語で入力（最初の文字は ${c.k[0]}）`:"日本語で入力"});
    const out=h("div");let answered=false;
    const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s～~〜。、.,]|\(.*?\)/g,"");
-   const grade=ok=>{if(ok&&!missed.has(c.k+c.toEn)){w.box=Math.min(w.box+1,4);w.due=Date.now()+[0,1,3,7,14][w.box]*864e5}if(!ok){missed.add(c.k+c.toEn);w.box=0;w.due=0;q.push(c)}save();next()};
+   const grade=ok=>{
+    if(!ok){missed.add(c.k);w.box=0;w.due=0;q.push(c)}
+    /* move up one level only when the word was due and both directions were right */
+    else if(dueAtStart.has(c.k)&&!missed.has(c.k)&&!q.some(x=>x.k==c.k)){w.box=Math.min(w.box+1,4);const d=new Date;d.setHours(0,0,0,0);d.setDate(d.getDate()+[0,1,3,7,14][w.box]);w.due=d.getTime()}
+    save();next()};
    const check=()=>{
     if(answered||!inp.value.trim())return;answered=true;
     const good=c.toEn?[c.k]:[...alts,...ja.split(/[、（]/)],ok=good.some(a=>norm(a)==norm(inp.value));
