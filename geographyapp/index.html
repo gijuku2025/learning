@@ -20,9 +20,8 @@ button.on,.main{background:var(--sea);border-color:var(--sea);color:#fff}
 nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
 nav button{white-space:nowrap}
 .top{position:sticky;top:0;background:var(--bg);z-index:2}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.grid button{text-align:left;min-height:116px;border-radius:16px}
-.grid b{display:block;font:800 2.2rem "Bricolage Grotesque",sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
+.grid button{display:grid;place-items:center;min-height:100px;border-radius:16px;font:800 2.4rem "Bricolage Grotesque",sans-serif}
 .grid .open{background:var(--land);border-color:var(--land);color:#fff}
 .grid :disabled{opacity:.45;cursor:default}
 .panel{background:var(--card);border-radius:18px;padding:18px;margin:10px 0;border-top:6px solid var(--sea)}
@@ -45,6 +44,7 @@ input{font:inherit;font-size:1.3rem;width:100%;padding:10px;border:2px solid var
 .drop{min-height:64px;border-bottom:3px solid var(--sea)}
 .passage{font-size:1.25rem;line-height:1.9;max-width:36em}
 input.gap{font-size:1.1rem;padding:2px 6px;max-width:100%}.w.lit input{border-color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
+header .back{background:none;border:0;padding:0 0 8px;color:#fff;position:relative;z-index:1;display:block}
 </style></head><body><div id="app"></div><div id="pop" hidden></div>
 <script src="audio/manifest.js"></script>
 <script>
@@ -108,7 +108,7 @@ function word(k){
 function home(){
  stop();pop.hidden=true;C=null;
  app.replaceChildren(h("header",{},h("div",{className:"globe"}),h("h1",{innerHTML:"Junior High<br>Geography"}),h("p",{textContent:"章を選んでください"})),
- h("main",{},h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn("",()=>open(i),c?"open":"");b.disabled=!c;b.append(h("b",{textContent:i+1}),c?`${c.title} ${c.ja}`:"Coming soon");return b}))));
+ h("main",{},h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.ariaLabel=`第${i+1}章 ${c?c.ja:"準備中"}`;return b}))));
 }
 const getJSON=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw Error(f+" not found");return r.json()};
 const fail=e=>app.replaceChildren(h("main",{},h("p",{textContent:location.protocol=="file:"?"Open this app from its GitHub Pages address. Chapter files cannot load when index.html is opened directly.":"Could not load the chapter: "+e.message})));
@@ -122,7 +122,7 @@ function render(){
  stop();pop.hidden=true;
  const modes=["read","review","words"],top=h("div",{className:"top"},tabs(["読む","復習","単語帳"],modes.indexOf(mode),i=>{mode=modes[i];render()}));
  const main=h("main",{},top);
- app.replaceChildren(h("header",{},h("div",{className:"globe"}),btn("All chapters",home),h("h1",{textContent:`${ch+1}. ${CHAPTERS[ch].title}`})),main);
+ app.replaceChildren(h("header",{},h("div",{className:"globe"}),btn("← 章を選ぶ",home,"back"),h("h1",{textContent:`${ch+1}. ${CHAPTERS[ch].title}`})),main);
  if(mode=="read")read(main,top);else if(mode=="words")words(main);else review(main,top);
  scrollTo(0,Math.min(scrollY,120));
 }
@@ -148,21 +148,21 @@ function quiz(box,g){
  const text=h("article",{className:"passage"},C.parts.slice(g.from,g.to+1).map(p=>h("p",{textContent:p[1].map(textOf).join(" ")}))),tg=btn("本文を見る",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"本文を見る":"本文をかくす"});
  text.hidden=true;let n=0,score=0;const q=h("div");box.append(tg,text,h("hr"),q);
  (function next(){
-  if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`Score: ${score} / ${n}`}),btn("Try again",render,"main"));
+  if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`${n}問中${score}問正解`}),btn("Try again",render,"main"));
   const [en,ja,opts]=g.quiz[n],j=h("p",{lang:"ja",textContent:ja,hidden:true});let done=false;
   const nx=btn("Next",()=>{n++;next()},"main");nx.hidden=true;
-  q.replaceChildren(h("p",{textContent:`Question ${n+1} of ${g.quiz.length}`}),h("p",{className:"big",textContent:en}),btn("日本語",()=>j.hidden=!j.hidden),j,
+  q.replaceChildren(h("p",{lang:"ja",textContent:"英語の質問を読んで、正しい答えを一つ選びましょう。"}),h("p",{textContent:`${n+1} / ${g.quiz.length}問`}),h("p",{className:"big",textContent:en}),btn("日本語",()=>j.hidden=!j.hidden),j,
   ...shuffle(opts).map(o=>{const b=btn(o,()=>{if(done)return;done=true;nx.hidden=false;if(o==opts[0]){score++;b.classList.add("ok")}else{b.classList.add("bad");[...q.querySelectorAll(".opt")].find(x=>x.textContent==opts[0]).classList.add("ok")}},"opt");return b}),nx);
  })();
 }
 function match(box,g){
  const pairs=shuffle(g.vocab).slice(0,6);
- let left=6,picked;const msg=h("p",{textContent:"Drag each Japanese card to its English. You can also tap a card, then tap a box."});
+ let left=6,picked;const msg=h("p",{textContent:"日本語のカードを、合う英語の横にドラッグしましょう。カードをタップしてから、わくをタップしてもできます。"});
  const slots=shuffle(pairs).map(([ja,en])=>{const s=h("button",{className:"slot",type:"button"});s.ja=ja;s.onclick=()=>picked&&drop(picked,s);return [h("div",{textContent:en}),s]});
  function drop(t,s){
   t.classList.remove("on");picked=null;
   if(s.done)return;
-  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){msg.textContent="All matched!";box.append(btn("New set",render,"main"))}}
+  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){msg.textContent="全部正解です！";box.append(btn("New set",render,"main"))}}
   else{s.classList.add("bad");setTimeout(()=>s.classList.remove("bad"),600)}
  }
  const tiles=shuffle(pairs).map(([ja])=>{const t=btn(ja,null,"tile");t.lang="ja";let x,y,moved;
@@ -180,8 +180,8 @@ function order(box,lines){
   const ans=h("div",{className:"row drop"}),bank=h("div",{className:"row"}),msg=h("p",{role:"status"});
   let words=shuffle(want.split(" "));if(words.join(" ")==want)words.reverse();
   bank.append(...words.map(w=>{const b=btn(w,()=>{(b.parentNode==bank?ans:bank).append(b);msg.textContent=msg.className=""});return b}));
-  box.replaceChildren(h("p",{textContent:"Tap the words in the correct order. Tap a word again to take it back."}),btn("Listen to the sentence",()=>speak(line)),ans,bank,
-  h("div",{className:"row"},btn("Check",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"Correct!":"Not yet. Try again.";msg.className=ok?"ok":"bad"},"main"),btn("Next sentence",()=>{n++;next()})),msg);
+  box.replaceChildren(h("p",{textContent:"単語を正しい順番にタップしましょう。もう一度タップすると元にもどります。"}),btn("Listen to the sentence",()=>speak(line)),ans,bank,
+  h("div",{className:"row"},btn("Check",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"正解です！":"ちがいます。もう一度やってみましょう。";msg.className=ok?"ok":"bad"},"main"),btn("Next sentence",()=>{n++;next()})),msg);
  })();
 }
 function gapFill(box,g,lines){
@@ -203,10 +203,10 @@ function gapFill(box,g,lines){
  });
  const msg=h("p",{role:"status"}),bank=h("p",{hidden:true});
  bank.textContent=shuffle([...new Set(fields.map(f=>f.answer.toLowerCase()))]).join("  /  ");
- const check=()=>{let n=0;fields.forEach(f=>{const ok=key(f.value)==key(f.answer);n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${n} / ${fields.length} correct`};
+ const check=()=>{let n=0;fields.forEach(f=>{const ok=key(f.value)==key(f.answer);n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${fields.length}問中${n}問正解`};
  const all=i=>rows[i]&&rows[i].play(()=>timers.push(setTimeout(()=>all(i+1),600)));
  const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
- box.append(h("p",{textContent:"Listen and type the missing words."}),h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,btn("Word bank",()=>bank.hidden=!bank.hidden)),bank,...rows,
+ box.append(h("p",{textContent:"英語を聞いて、ぬけている単語を入力しましょう。"}),h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,btn("Word bank",()=>bank.hidden=!bank.hidden)),bank,...rows,
  h("div",{className:"row"},btn("Check",check,"main"),btn("Show answers",()=>fields.forEach(f=>{f.value=f.answer;f.classList.remove("bad")})),btn("Try again",render)),msg);
 }
 function words(main){
