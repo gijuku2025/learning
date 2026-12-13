@@ -45,9 +45,6 @@ input{font:inherit;font-size:1.3rem;width:100%;padding:10px;border:2px solid var
 .passage{font-size:1.25rem;line-height:1.9;max-width:36em}
 input.gap{font-size:1.1rem;padding:2px 6px;max-width:100%}.w.lit input{border-color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
 header .back{background:none;border:0;padding:0 0 8px;color:#fff;position:relative;z-index:1;display:block}
-header.slim{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding-top:8px;padding-bottom:8px}
-header.slim h1{font-size:1.3rem}
-header.slim .back{padding:4px 0;font-size:.95rem}
 </style></head><body><div id="app"></div><div id="pop" hidden></div>
 <script src="audio/manifest.js"></script>
 <script>
@@ -125,9 +122,10 @@ function render(){
  stop();pop.hidden=true;
  const modes=["read","review","words"],top=h("div",{className:"top"},tabs(["読む","復習","単語帳"],modes.indexOf(mode),i=>{mode=modes[i];render()}));
  const main=h("main",{},top);
- app.replaceChildren(h("header",{className:"slim"},btn("← 章を選ぶ",home,"back"),h("h1",{textContent:`${ch+1}. ${CHAPTERS[ch].title}`})),main);
+ app.replaceChildren(main);
+ top.firstChild.prepend(btn("← 章を選ぶ",home));
  if(mode=="read")read(main,top);else if(mode=="words")words(main);else review(main,top);
- scrollTo(0,Math.min(scrollY,50));
+ scrollTo(0,0);
 }
 function read(main,top){
  const [title,lines]=C.parts[part],els=lines.map(lineEl);
