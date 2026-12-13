@@ -94,7 +94,7 @@ function speak(line,spans=[],done){
  player.play().catch(()=>{});
 }
 function lineEl(line){
- const spans=textOf(line).split(" ").map(t=>h("span",{className:"w",textContent:t,tabIndex:0,onclick:()=>word(key(t)),onkeydown:e=>e.key=="Enter"&&word(key(t))}));
+ const spans=textOf(line).split(" ").map(t=>h("span",{className:"w",textContent:t,tabIndex:0,onclick:()=>word(key(t)),onkeydown:e=>{if(e.key=="Enter")word(key(t))}}));
  const el=h("div",{className:"line"},btn("▶",()=>speak(line,spans)),h("div",{},spans.map(s=>[s," "])));
  el.spans=spans;return el;
 }
@@ -194,7 +194,7 @@ function gapFill(box,g,lines){
   const els=tokens.map((t,i)=>{
    if(!picks.some(p=>p[1]==i))return h("span",{className:"w",textContent:t});
    const [,pre,answer,post]=t.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9%]*)$/);
-   const inp=h("input",{className:"gap",autocomplete:"off",autocapitalize:"off",spellcheck:false,ariaLabel:"Missing word",onkeydown:e=>e.key=="Enter"&&check()});
+   const inp=h("input",{className:"gap",autocomplete:"off",autocapitalize:"off",spellcheck:false,ariaLabel:"Missing word",onkeydown:e=>{if(e.key=="Enter")check()}});
    inp.setAttribute("autocorrect","off");inp.style.width=answer.length+3+"ch";inp.answer=answer;fields.push(inp);
    return h("span",{className:"w"},pre,inp,post);
   });
