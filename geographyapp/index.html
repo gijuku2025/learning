@@ -101,7 +101,7 @@ function lineEl(line){
 function word(k){
  const d=C.dict[k];if(!d)return;speak(k);
  const add=btn(list[k]?"単語帳に追加ずみ":"単語帳に追加",()=>{list[k]??={ja:d,box:0,due:0};save();add.textContent="単語帳に追加ずみ"});
- pop.replaceChildren(h("div",{className:"big",textContent:k}),h("div",{lang:"ja",textContent:d.split("|")[0]}),add,btn("Listen",()=>speak(k)),btn("Close",()=>pop.hidden=true));
+ pop.replaceChildren(h("div",{className:"big",textContent:k}),h("div",{lang:"ja",textContent:d.split("|")[0]}),add,btn("聞く",()=>speak(k)),btn("閉じる",()=>pop.hidden=true));
  pop.hidden=false;
 }
 
@@ -132,10 +132,10 @@ function read(main,top){
  const all=i=>els[i]&&speak(lines[i],els[i].spans,()=>timers.push(setTimeout(()=>all(i+1),300)));
  const sel=h("select",{ariaLabel:"Voice",onchange:()=>{set.voice=sel.value;save()}},voices().map(v=>h("option",{value:v.name,textContent:v.name})));
  sel.value=voice()?.name;sel.hidden=!!A.lines[textOf(lines[0])];
- const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
- main.append(h("div",{className:"panel"},h("h2",{textContent:title}),els,h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,sel)),
+ const slow=btn("ゆっくり",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
+ main.append(h("div",{className:"panel"},h("h2",{textContent:title}),els,h("div",{className:"row"},btn("全部聞く",()=>all(0),"main"),btn("止める",stop),slow,sel)),
  h("p",{lang:"ja",textContent:"単語をタップすると意味が見られます。"}));
- if(part<C.parts.length-1)main.append(btn("Next section",()=>{part++;render()},"main"));
+ if(part<C.parts.length-1)main.append(btn("次のパートへ",()=>{part++;render()},"main"));
 }
 function review(main,top){
  const g=C.groups[grp],lines=C.parts.slice(g.from,g.to+1).flatMap(p=>p[1]);
@@ -148,9 +148,9 @@ function quiz(box,g){
  const text=h("article",{className:"passage"},C.parts.slice(g.from,g.to+1).map(p=>h("p",{textContent:p[1].map(textOf).join(" ")}))),tg=btn("本文を見る",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"本文を見る":"本文をかくす"});
  text.hidden=true;let n=0,score=0;const q=h("div");box.append(tg,text,h("hr"),q);
  (function next(){
-  if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`${n}問中${score}問正解`}),btn("Try again",render,"main"));
+  if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`${n}問中${score}問正解`}),btn("もう一度",render,"main"));
   const [en,ja,opts]=g.quiz[n],j=h("p",{lang:"ja",textContent:ja,hidden:true});let done=false;
-  const nx=btn("Next",()=>{n++;next()},"main");nx.hidden=true;
+  const nx=btn("次へ",()=>{n++;next()},"main");nx.hidden=true;
   q.replaceChildren(h("p",{lang:"ja",textContent:"英語の質問を読んで、正しい答えを一つ選びましょう。"}),h("p",{textContent:`${n+1} / ${g.quiz.length}問`}),h("p",{className:"big",textContent:en}),btn("日本語",()=>j.hidden=!j.hidden),j,
   ...shuffle(opts).map(o=>{const b=btn(o,()=>{if(done)return;done=true;nx.hidden=false;if(o==opts[0]){score++;b.classList.add("ok")}else{b.classList.add("bad");[...q.querySelectorAll(".opt")].find(x=>x.textContent==opts[0]).classList.add("ok")}},"opt");return b}),nx);
  })();
@@ -162,7 +162,7 @@ function match(box,g){
  function drop(t,s){
   t.classList.remove("on");picked=null;
   if(s.done)return;
-  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){msg.textContent="全部正解です！";box.append(btn("New set",render,"main"))}}
+  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){msg.textContent="全部正解です！";box.append(btn("新しい問題",render,"main"))}}
   else{s.classList.add("bad");setTimeout(()=>s.classList.remove("bad"),600)}
  }
  const tiles=shuffle(pairs).map(([ja])=>{const t=btn(ja,null,"tile");t.lang="ja";let x,y,moved;
@@ -180,8 +180,8 @@ function order(box,lines){
   const ans=h("div",{className:"row drop"}),bank=h("div",{className:"row"}),msg=h("p",{role:"status"});
   let words=shuffle(want.split(" "));if(words.join(" ")==want)words.reverse();
   bank.append(...words.map(w=>{const b=btn(w,()=>{(b.parentNode==bank?ans:bank).append(b);msg.textContent=msg.className=""});return b}));
-  box.replaceChildren(h("p",{textContent:"単語を正しい順番にタップしましょう。もう一度タップすると元にもどります。"}),btn("Listen to the sentence",()=>speak(line)),ans,bank,
-  h("div",{className:"row"},btn("Check",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"正解です！":"ちがいます。もう一度やってみましょう。";msg.className=ok?"ok":"bad"},"main"),btn("Next sentence",()=>{n++;next()})),msg);
+  box.replaceChildren(h("p",{textContent:"単語を正しい順番にタップしましょう。もう一度タップすると元にもどります。"}),btn("文を聞く",()=>speak(line)),ans,bank,
+  h("div",{className:"row"},btn("答え合わせ",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"正解です！":"ちがいます。もう一度やってみましょう。";msg.className=ok?"ok":"bad"},"main"),btn("次の文へ",()=>{n++;next()})),msg);
  })();
 }
 function gapFill(box,g,lines){
@@ -205,9 +205,9 @@ function gapFill(box,g,lines){
  bank.textContent=shuffle([...new Set(fields.map(f=>f.answer.toLowerCase()))]).join("  /  ");
  const check=()=>{let n=0;fields.forEach(f=>{const ok=key(f.value)==key(f.answer);n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${fields.length}問中${n}問正解`};
  const all=i=>rows[i]&&rows[i].play(()=>timers.push(setTimeout(()=>all(i+1),600)));
- const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
- box.append(h("p",{textContent:"英語を聞いて、ぬけている単語を入力しましょう。"}),h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,btn("Word bank",()=>bank.hidden=!bank.hidden)),bank,...rows,
- h("div",{className:"row"},btn("Check",check,"main"),btn("Show answers",()=>fields.forEach(f=>{f.value=f.answer;f.classList.remove("bad")})),btn("Try again",render)),msg);
+ const slow=btn("ゆっくり",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
+ box.append(h("p",{textContent:"英語を聞いて、ぬけている単語を入力しましょう。"}),h("div",{className:"row"},btn("全部聞く",()=>all(0),"main"),btn("止める",stop),slow,btn("単語のヒント",()=>bank.hidden=!bank.hidden)),bank,...rows,
+ h("div",{className:"row"},btn("答え合わせ",check,"main"),btn("答えを見る",()=>fields.forEach(f=>{f.value=f.answer;f.classList.remove("bad")})),btn("もう一度",render)),msg);
 }
 function words(main){
  const box=h("div",{className:"panel"});main.append(box);
@@ -219,24 +219,24 @@ function words(main){
   (function next(){
    const c=q.shift();if(!c)return render();
    const w=list[c.k],alts=C.dict[c.k].split("|"),ja=alts[0];
-   const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:c.toEn?"en":"ja",placeholder:c.toEn?`English (starts with "${c.k[0]}")`:"日本語で入力"});
+   const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:c.toEn?"en":"ja",placeholder:c.toEn?`英語で入力（最初の文字は ${c.k[0]}）`:"日本語で入力"});
    const out=h("div");let answered=false;
    const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s～~〜。、.,]|\(.*?\)/g,"");
    const grade=ok=>{if(ok&&!missed.has(c.k+c.toEn)){w.box=Math.min(w.box+1,4);w.due=Date.now()+[0,1,3,7,14][w.box]*864e5}if(!ok){missed.add(c.k+c.toEn);w.box=0;w.due=0;q.push(c)}save();next()};
    const check=()=>{
     if(answered||!inp.value.trim())return;answered=true;
     const good=c.toEn?[c.k]:[...alts,...ja.split(/[、（]/)],ok=good.some(a=>norm(a)==norm(inp.value));
-    out.replaceChildren(h("p",{className:ok?"ok":"bad",textContent:(ok?"Correct: ":"Answer: ")+(c.toEn?c.k:ja)}),btn("Next",()=>grade(ok),"main"),...ok?[]:[btn("My answer was right",()=>grade(true))]);
+    out.replaceChildren(h("p",{className:ok?"ok":"bad",textContent:(ok?"正解：":"答え：")+(c.toEn?c.k:ja)}),btn("次へ",()=>grade(ok),"main"),...ok?[]:[btn("私の答えも正しい",()=>grade(true))]);
     if(c.toEn)speak(c.k);
    };
    inp.onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();check()}};
-   box.replaceChildren(h("p",{textContent:`${q.length+1} cards left`}),h("p",{className:"big",textContent:c.toEn?ja:c.k}),inp,h("div",{className:"row"},btn("Check",check,"main")),out);
+   box.replaceChildren(h("p",{textContent:`のこり${q.length+1}枚`}),h("p",{className:"big",textContent:c.toEn?ja:c.k}),inp,h("div",{className:"row"},btn("答え合わせ",check,"main")),out);
    inp.focus();
   })();
  };
  const due=keys.filter(k=>list[k].due<=Date.now());
- box.append(h("p",{textContent:`${keys.length} words saved, ${due.length} due today`}),h("div",{className:"row"},due.length?btn("Review due words",()=>start(due),"main"):[],btn("Practice all",()=>start(keys))),
- ...keys.map(k=>h("div",{className:"row"},btn("Remove",()=>{delete list[k];save();render()}),h("b",{textContent:k}),C.dict[k].split("|")[0])));
+ box.append(h("p",{textContent:`保存した単語：${keys.length}　今日の復習：${due.length}`}),h("div",{className:"row"},due.length?btn("今日の単語を復習",()=>start(due),"main"):[],btn("全部練習する",()=>start(keys))),
+ ...keys.map(k=>h("div",{className:"row"},btn("削除",()=>{delete list[k];save();render()}),h("b",{textContent:k}),C.dict[k].split("|")[0])));
 }
 if(synth)synth.onvoiceschanged=()=>{const s=$("select");if(s&&!s.length)render()};
 getJSON("data/chapters.json").then(c=>{CHAPTERS=c;home()}).catch(fail);
