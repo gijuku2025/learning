@@ -1,0 +1,359 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junior High Geography</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Lexend:wght@400;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#071e3d;--sea:#1256e8;--land:#0b8f62;--sun:#ffd83d;--bg:#eef4fb;--card:#fff;--red:#c92a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lexend,"Zen Kaku Gothic New",sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;margin:0}
+header{background:var(--ink);color:#fff;padding:20px max(16px,calc(50% - 400px));position:relative;overflow:hidden}
+header h1{font-size:clamp(2rem,8vw,3.6rem);position:relative}
+header p{margin:6px 0 0;position:relative}
+.globe,.globe:before,.globe:after{content:"";position:absolute;border-radius:50%;border:2px solid #4d8dff}
+.globe{width:260px;height:260px;right:-50px;top:-40px;background:var(--sea)}
+.globe:before{inset:-2px 25%}.globe:after{inset:30% -2px}
+main{max-width:832px;margin:auto;padding:16px 16px 140px}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid #c5d5ea;border-radius:10px;padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.on,.main{background:var(--sea);border-color:var(--sea);color:#fff}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+nav button{white-space:nowrap}
+.top{position:sticky;top:0;background:var(--bg);z-index:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.grid button{text-align:left;min-height:116px;border-radius:16px}
+.grid b{display:block;font:800 2.2rem "Bricolage Grotesque",sans-serif}
+.grid .open{background:var(--land);border-color:var(--land);color:#fff}
+.grid :disabled{opacity:.45;cursor:default}
+.panel{background:var(--card);border-radius:18px;padding:18px;margin:10px 0;border-top:6px solid var(--sea)}
+.line{display:flex;gap:12px;align-items:baseline;padding:9px 0;font-size:1.3rem;line-height:1.7}
+.w{cursor:pointer;border-radius:5px;padding:1px 2px}
+.w.lit{background:var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+select{font:inherit;max-width:100%;padding:6px;border-radius:8px}
+#pop{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(94%,520px);background:var(--ink);color:#fff;border-radius:18px;padding:16px;z-index:5}
+#pop button{color:var(--ink);margin:8px 6px 0 0}
+.big{font-size:1.7rem;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.ok,button.ok{background:#d5f5e6;border-color:var(--land);color:var(--ink)}
+.bad,button.bad{background:#ffe0e5;border-color:var(--red);color:var(--ink)}
+input{font:inherit;font-size:1.3rem;width:100%;padding:10px;border:2px solid var(--sea);border-radius:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.slot{border:2px dashed #8aa5c9;border-radius:10px;padding:8px;min-height:48px}
+.tile{touch-action:none;user-select:none;cursor:grab;position:relative}
+.tile.on{z-index:3}
+.drop{min-height:64px;border-bottom:3px solid var(--sea)}
+</style></head><body><div id="app"></div><div id="pop" hidden></div>
+<script src="audio/manifest.js"></script>
+<script>
+window.onerror=m=>{document.getElementById("app").insertAdjacentText("afterbegin","Something went wrong: "+m)};
+</script>
+<script>
+/* Chapter 1 */
+// A line is "English", or ["English","audio/file.mp3"] once you have recordings.
+window.CHAPTER={
+parts:[
+["The Earth",["This is the Earth.","The Earth has land, and the Earth has sea.","There is more sea than land.","70% of the Earth is sea, and 30% of the Earth is land."]],
+["Oceans",["Oceans are large areas of sea.","The Earth has three oceans.","The Pacific Ocean, the Atlantic Ocean, and the Indian Ocean."]],
+["Continents",["Continents are large areas of land.","The Earth has six continents.","The Eurasian Continent, the African Continent, the North American Continent,","the South American Continent, the Australian Continent, and the Antarctic Continent."]],
+["Islands and Island Countries",["Islands are small areas of land.","Islands are not part of a continent.","Japan is an island country.","Japan is not part of a continent.","Iceland is also an island country.","Iceland is not part of a continent."]],
+["Regions",["Regions are groups of continents and islands.","Europe and Asia are regions.","Europe plus Asia equals Eurasia.","The Earth has six Regions.","North America, South America, Africa, Europe, Asia, and Oceania."]],
+["Japan, Iceland, and Oceania",["Japan is not part of a continent, but Japan is part of the region of Asia.","Iceland is not part of a continent, but Iceland is part of the region of Europe.","Oceania has many small island countries."]],
+["Landlocked Countries",["Island countries have a lot of sea.","Landlocked countries have no sea.","Switzerland has no sea.","It is a landlocked country.","Many countries in Africa are landlocked countries."]],
+["High and Low",["The highest place on the Earth is the top of Mount Everest.","Mount Everest is 8,848 meters high.","The lowest place on the Earth is the bottom of Mariana Trench.","Mariana Trench is 10,920 meters deep."]],
+["Round and Smooth",["But does the Earth look like this?","No, it looks round and smooth because it is very big.","Mount Everest is much smaller than the Earth."]],
+["Antarctica",["Antarctica is bigger than Australia.","There are tall mountains in Antarctica.","Thick ice covers Antarctica.","The ice is 2,400 meters thick.","(This is the average.)","The ice is very thick under the South Pole."]]],
+groups:[
+{from:0,to:2,quiz:[
+["What does the Earth have?","地球には何がありますか？",["Land and sea","Only land","Only sea","Only ice"]],
+["Which is there more of?","多いのはどちらですか？",["Sea","Land","They are the same","Islands"]],
+["What is an ocean?","大洋とは何ですか？",["A large area of sea","A large area of land","A small area of land","A tall mountain"]],
+["How many oceans are there?","大洋はいくつありますか？",["Three","Two","Six","Seven"]],
+["How many continents are there?","大陸はいくつありますか？",["Six","Three","Five","Ten"]]],
+vocab:"これは～だ=this is|地球=the Earth|陸がある=has land|海がある=has sea|陸より海が多い=more sea than land|大洋は～だ=oceans are|海の大きい範囲=large areas of sea|大陸は～だ=continents are|陸の大きい範囲=large areas of land|三つの大洋がある=has three oceans|六つの大陸がある=has six continents"},
+{from:3,to:5,quiz:[
+["What is an island?","島とは何ですか？",["A small area of land","A large area of land","A large area of sea","A group of continents"]],
+["What are Europe and Asia?","ヨーロッパとアジアは何ですか？",["Regions","Oceans","Island countries","Islands"]],
+["What kind of region is Oceania?","オセアニアはどんな州ですか？",["It has many small island countries","It has no sea","It is covered with ice","It has many landlocked countries"]],
+["Europe plus Asia equals what?","ヨーロッパとアジアを合わせると何ですか？",["Eurasia","Oceania","Africa","Iceland"]],
+["Iceland is part of which region?","アイスランドはどの州の一部ですか？",["Europe","Asia","Oceania","North America"]]],
+vocab:"島は～だ=islands are|陸の小さい範囲=small areas of land|大陸の一部ではない=not part of a continent|州の一部=part of the region|大陸と島の集合=groups of continents and islands|ヨーロッパ＋アジア＝ユーラシア=Europe plus Asia equals Eurasia|多くの小さい島国=many small island countries"},
+{from:6,to:9,quiz:[
+["Which region has many landlocked countries?","内陸国が多いのはどの州ですか？",["Africa","Oceania","Antarctica","South America"]],
+["Why does the Earth look round and smooth?","なぜ地球は丸くて滑らかに見えるのですか？",["Because it is very big","Because it has no mountains","Because it is covered with ice","Because it is very small"]],
+["Where is the ice very thick?","氷がとても厚いのはどこですか？",["Under the South Pole","On Mount Everest","In Switzerland","In Mariana Trench"]],
+["How high is Mount Everest?","エベレスト山の高さは？",["8,848 meters","10,920 meters","2,400 meters","884 meters"]],
+["What is the lowest place on the Earth?","地球で一番低い場所は？",["The bottom of Mariana Trench","The top of Mount Everest","The South Pole","The Indian Ocean"]]],
+vocab:"たくさんの海がある=have a lot of sea|内陸国=landlocked countries|海がない=have no sea|アフリカの多くの国=many countries in Africa|一番高い場所=the highest place|～の一番上=the top of|8,848メーターの高さ=8,848 meters high|一番低い場所=the lowest place|～の一番下=the bottom of|10,920メーターの深さ=10,920 meters deep|このように見える=look like this|丸くてなめらか=round and smooth|はるかに小さい=much smaller|地球よりも=than the Earth|～よりも大きい=bigger than|高い山=tall mountains|厚い氷=thick ice|2,400メーターの厚さ=2,400 meters thick|平均=the average"}],
+// word: "meaning|other accepted answers (kana etc.)"
+dict:Object.fromEntries(`this=これ
+is=～だ、～です|だ|です
+the=その|あの
+earth=地球|ちきゅう
+has=持っている、～がある|もっている|ある
+land=陸|りく
+and=そして|と
+sea=海|うみ
+there=そこに、～がある|そこ|ある
+more=より多い|よりおおい|もっと
+than=～よりも|より
+70%=70パーセント|ななじゅっぱーせんと
+30%=30パーセント|さんじゅっぱーせんと
+of=～の|の
+oceans=大洋（複数）|大洋|たいよう
+are=～だ、～です|だ|です
+large=広い、大きい|ひろい|おおきい
+areas=範囲、地域|はんい|ちいき
+three=3、三つ|みっつ|さん
+ocean=大洋|たいよう
+pacific=太平洋の|太平洋|たいへいよう
+atlantic=大西洋の|大西洋|たいせいよう
+indian=インドの|インド
+continents=大陸（複数）|大陸|たいりく
+six=6、六つ|むっつ|ろく
+continent=大陸|たいりく
+eurasian=ユーラシアの|ユーラシア
+african=アフリカの|アフリカ
+north=北の|北|きた
+american=アメリカの|アメリカ
+south=南の|南|みなみ
+australian=オーストラリアの|オーストラリア
+antarctic=南極の|南極|なんきょく
+islands=島（複数）|島|しま
+small=小さい|ちいさい
+not=～ではない|ではない|ない
+part=一部|いちぶ
+a=一つの|ひとつの
+japan=日本|にほん
+an=一つの|ひとつの
+island=島|しま
+country=国|くに
+iceland=アイスランド
+also=～もまた|もまた|も
+regions=州、地域（複数）|州|しゅう|地域|ちいき
+groups=集まり、集合|あつまり|しゅうごう
+europe=ヨーロッパ
+asia=アジア
+plus=足す、プラス|たす
+equals=～と等しい|等しい|ひとしい|イコール
+eurasia=ユーラシア
+region=州、地域|しゅう|ちいき
+america=アメリカ
+africa=アフリカ
+oceania=オセアニア
+but=しかし|でも
+many=多くの|おおくの|たくさんの
+countries=国（複数）|国|くに
+have=持っている、～がある|もっている|ある
+lot=たくさん
+no=ない、いいえ
+landlocked=内陸の|内陸|ないりく
+switzerland=スイス
+it=それ
+in=～の中に|中に|なかに
+highest=一番高い|いちばんたかい
+place=場所|ばしょ
+on=～の上に|上に|うえに
+top=一番上、頂上|いちばんうえ|ちょうじょう
+mount=～山|山|やま
+everest=エベレスト
+8,848=8848
+meters=メートル|メーター
+high=高い|たかい
+lowest=一番低い|いちばんひくい
+bottom=一番下、底|いちばんした|そこ
+mariana=マリアナ
+trench=海溝|かいこう
+10,920=10920
+deep=深い|ふかい
+does=～ですか（疑問）|ですか
+look=見える|みえる
+like=～のように|のように
+looks=見える|みえる
+round=丸い|まるい
+smooth=滑らかな|なめらかな|なめらか
+because=なぜなら|だから
+very=とても
+big=大きい|おおきい
+much=ずっと、はるかに|はるかに
+smaller=より小さい|よりちいさい
+antarctica=南極大陸|なんきょくたいりく
+bigger=より大きい|よりおおきい
+australia=オーストラリア
+tall=高い|たかい
+mountains=山（複数）|山|やま
+thick=厚い|あつい
+ice=氷|こおり
+covers=覆う|おおう
+2,400=2400
+average=平均|へいきん
+under=～の下に|下に|したに
+pole=極|きょく`.split("\n").map(l=>l.split("=")))};
+
+/* Chapter list. Add later chapters as {title:"...",ja:"...",file:"data/ch02.js"}; unused numbers show "Coming soon". */
+window.CHAPTERS=[{title:"The Earth",ja:"地球",data:window.CHAPTER}];
+</script>
+<script>
+const $=s=>document.querySelector(s),app=$("#app"),pop=$("#pop");
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}};
+const save=()=>{try{localStorage.geoWords=JSON.stringify(list);localStorage.geoSet=JSON.stringify(set)}catch{}};
+let list=load("geoWords",{}),set=load("geoSet",{rate:.85,voice:""});
+let C,ch,part=0,mode="read",grp=0,act="quiz",run=0,timers=[],utter;
+const A=window.AUDIO||{lines:{},words:{}},player=new Audio();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const h=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.flat(Infinity));return e};
+const btn=(t,fn,cls="")=>h("button",{type:"button",textContent:t,onclick:fn,className:cls});
+const key=t=>t.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9%]+$/g,"");
+const textOf=l=>Array.isArray(l)?l[0]:l;
+
+/* speech: picks the most natural English voice the device offers */
+const synth=window.speechSynthesis;
+const voices=()=>(synth?.getVoices()||[]).filter(v=>v.lang.startsWith("en"));
+const score=v=>(/natural|neural|premium|enhanced/i.test(v.name)?8:0)+(/google us|samantha|ava|aria|jenny/i.test(v.name)?4:0)+(v.lang=="en-US"?2:0);
+const voice=()=>voices().find(v=>v.name==set.voice)||voices().sort((a,b)=>score(b)-score(a))[0];
+function stop(){run++;timers.forEach(clearTimeout);timers=[];synth?.cancel();player.pause();document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"))}
+function speak(line,spans=[],done){
+ stop();const id=run,text=textOf(line),words=text.split(" ");
+ let pos=0;const starts=words.map(w=>{const s=pos;pos+=w.length+1;return s});
+ const light=i=>spans.forEach((s,j)=>s.classList.toggle("lit",i==j));
+ const at=c=>starts.findLastIndex(s=>s<=c);
+ const end=()=>{if(id!=run)return;timers.forEach(clearTimeout);light(-1);done?.()};
+ const tts=()=>{
+ timers.forEach(clearTimeout);
+ if(!synth)return;
+ utter=new SpeechSynthesisUtterance(text);const v=voice();if(v)utter.voice=v;utter.lang=v?.lang||"en-US";utter.rate=set.rate;
+ let real=false;
+ /* some voices never report word positions, so estimate until one does */
+ utter.onstart=()=>{if(!real)timers=starts.map((s,i)=>setTimeout(()=>light(i),s*68/set.rate))};
+ utter.onboundary=e=>{if(id!=run||e.name=="sentence")return;real=true;timers.forEach(clearTimeout);light(at(e.charIndex))};
+ utter.onend=end;synth.speak(utter);
+ };
+ const rec=Array.isArray(line)?[line[1]]:A.lines[text]||(A.words[text]&&[A.words[text]]);
+ if(!rec)return tts();
+ const [src,times]=rec,rate=set.rate<.8?.75:1;
+ player.src=src;player.defaultPlaybackRate=player.playbackRate=rate;
+ player.onended=end;player.onerror=()=>id==run&&tts();
+ timers.push(setInterval(()=>{const t=player.currentTime;if(!player.paused)light(times?times.findLastIndex(x=>x<=t):at(t/player.duration*text.length))},40));
+ player.play().catch(()=>{});
+}
+function lineEl(line){
+ const spans=textOf(line).split(" ").map(t=>h("span",{className:"w",textContent:t,tabIndex:0,onclick:()=>word(key(t)),onkeydown:e=>e.key=="Enter"&&word(key(t))}));
+ const el=h("div",{className:"line"},btn("▶",()=>speak(line,spans)),h("div",{},spans.map(s=>[s," "])));
+ el.spans=spans;return el;
+}
+function word(k){
+ const d=C.dict[k];if(!d)return;speak(k);
+ const add=btn(list[k]?"In your study list":"Add to study list",()=>{list[k]??={ja:d,box:0,due:0};save();add.textContent="In your study list"});
+ pop.replaceChildren(h("div",{className:"big",textContent:k}),h("div",{lang:"ja",textContent:d.split("|")[0]}),add,btn("Listen",()=>speak(k)),btn("Close",()=>pop.hidden=true));
+ pop.hidden=false;
+}
+
+function home(){
+ stop();pop.hidden=true;C=null;
+ app.replaceChildren(h("header",{},h("div",{className:"globe"}),h("h1",{innerHTML:"Junior High<br>Geography"}),h("p",{textContent:"章を選んでください"})),
+ h("main",{},h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn("",()=>open(i),c?"open":"");b.disabled=!c;b.append(h("b",{textContent:i+1}),c?`${c.title} ${c.ja}`:"Coming soon");return b}))));
+}
+function open(i){
+ ch=i;part=grp=0;mode="read";
+ if(CHAPTERS[i].data){C=CHAPTERS[i].data;return render()}
+ document.body.append(h("script",{src:CHAPTERS[i].file,onload:()=>{C=window.CHAPTER;render()},onerror:()=>alert("Could not load "+CHAPTERS[i].file)}));
+}
+const tabs=(names,cur,pick)=>h("nav",{},names.map((n,i)=>btn(n,()=>pick(i),i==cur?"on":"")));
+function render(){
+ stop();pop.hidden=true;
+ const modes=["read","review","words"],top=h("div",{className:"top"},tabs(["Read","Review","Study list"],modes.indexOf(mode),i=>{mode=modes[i];render()}));
+ const main=h("main",{},top);
+ app.replaceChildren(h("header",{},h("div",{className:"globe"}),btn("All chapters",home),h("h1",{textContent:`${ch+1}. ${CHAPTERS[ch].title}`})),main);
+ if(mode=="read")read(main,top);else if(mode=="words")words(main);else review(main,top);
+ scrollTo(0,Math.min(scrollY,120));
+}
+function read(main,top){
+ const [title,lines]=C.parts[part],els=lines.map(lineEl);
+ top.append(tabs(C.parts.map((p,i)=>`${ch+1}-${i+1}`),part,i=>{part=i;render()}));
+ const all=i=>els[i]&&speak(lines[i],els[i].spans,()=>timers.push(setTimeout(()=>all(i+1),300)));
+ const sel=h("select",{ariaLabel:"Voice",onchange:()=>{set.voice=sel.value;save()}},voices().map(v=>h("option",{value:v.name,textContent:v.name})));
+ sel.value=voice()?.name;sel.hidden=!!A.lines[textOf(lines[0])];
+ const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
+ main.append(h("div",{className:"panel"},h("h2",{textContent:title}),els,h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,sel)),
+ h("p",{lang:"ja",textContent:"単語をタップすると意味が見られます。"}));
+ if(part<C.parts.length-1)main.append(btn("Next section",()=>{part++;render()},"main"));
+}
+function review(main,top){
+ const g=C.groups[grp],lines=C.parts.slice(g.from,g.to+1).flatMap(p=>p[1]);
+ const acts=["quiz","match","order"],box=h("div",{className:"panel"});
+ top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(["Questions","Matching","Word order"],acts.indexOf(act),i=>{act=acts[i];render()}));
+ main.append(box);
+ if(act=="quiz")quiz(box,g,lines);else if(act=="match")match(box,g);else order(box,lines);
+}
+function quiz(box,g,lines){
+ const text=h("div",{},lines.map(lineEl)),tg=btn("Hide text",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"Show text":"Hide text";stop()});
+ let n=0,score=0;const q=h("div");box.append(tg,text,h("hr"),q);
+ (function next(){
+  if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`Score: ${score} / ${n}`}),btn("Try again",render,"main"));
+  const [en,ja,opts]=g.quiz[n],j=h("p",{lang:"ja",textContent:ja,hidden:true});let done=false;
+  const nx=btn("Next",()=>{n++;next()},"main");nx.hidden=true;
+  q.replaceChildren(h("p",{textContent:`Question ${n+1} of ${g.quiz.length}`}),h("p",{className:"big",textContent:en}),btn("日本語",()=>j.hidden=!j.hidden),j,
+  ...shuffle(opts).map(o=>{const b=btn(o,()=>{if(done)return;done=true;nx.hidden=false;if(o==opts[0]){score++;b.classList.add("ok")}else{b.classList.add("bad");[...q.querySelectorAll(".opt")].find(x=>x.textContent==opts[0]).classList.add("ok")}},"opt");return b}),nx);
+ })();
+}
+function match(box,g){
+ const pairs=shuffle(g.vocab.split("|").map(p=>p.split("="))).slice(0,6);
+ let left=6,picked;const msg=h("p",{textContent:"Drag each Japanese card to its English. You can also tap a card, then tap a box."});
+ const slots=shuffle(pairs).map(([ja,en])=>{const s=h("button",{className:"slot",type:"button"});s.ja=ja;s.onclick=()=>picked&&drop(picked,s);return [h("div",{textContent:en}),s]});
+ function drop(t,s){
+  t.classList.remove("on");picked=null;
+  if(s.done)return;
+  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){msg.textContent="All matched!";box.append(btn("New set",render,"main"))}}
+  else{s.classList.add("bad");setTimeout(()=>s.classList.remove("bad"),600)}
+ }
+ const tiles=shuffle(pairs).map(([ja])=>{const t=btn(ja,null,"tile");t.lang="ja";let x,y,moved;
+  t.onpointerdown=e=>{x=e.clientX;y=e.clientY;moved=false;t.setPointerCapture(e.pointerId)};
+  t.onpointermove=e=>{if(!t.hasPointerCapture(e.pointerId))return;const dx=e.clientX-x,dy=e.clientY-y;if(Math.hypot(dx,dy)>6)moved=true;if(moved){t.classList.add("on");t.style.transform=`translate(${dx}px,${dy}px)`}};
+  t.onpointerup=e=>{if(!moved)return;t.style.pointerEvents="none";const s=document.elementFromPoint(e.clientX,e.clientY)?.closest(".slot");t.style.pointerEvents=t.style.transform="";if(s)drop(t,s);else t.classList.remove("on")};
+  t.onclick=()=>{if(moved)return;picked?.classList.remove("on");picked=t;t.classList.add("on")};
+  return t});
+ box.append(msg,h("div",{className:"row"},tiles),h("div",{className:"pair"},slots.flat()));
+}
+function order(box,lines){
+ const pool=shuffle(lines.filter(l=>textOf(l).split(" ").length>2));let n=0;
+ (function next(){
+  stop();const line=pool[n%pool.length],want=textOf(line);
+  const ans=h("div",{className:"row drop"}),bank=h("div",{className:"row"}),msg=h("p",{role:"status"});
+  let words=shuffle(want.split(" "));if(words.join(" ")==want)words.reverse();
+  bank.append(...words.map(w=>{const b=btn(w,()=>{(b.parentNode==bank?ans:bank).append(b);msg.textContent=msg.className=""});return b}));
+  box.replaceChildren(h("p",{textContent:"Tap the words in the correct order. Tap a word again to take it back."}),btn("Listen to the sentence",()=>speak(line)),ans,bank,
+  h("div",{className:"row"},btn("Check",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"Correct!":"Not yet. Try again.";msg.className=ok?"ok":"bad"},"main"),btn("Next sentence",()=>{n++;next()})),msg);
+ })();
+}
+function words(main){
+ const box=h("div",{className:"panel"});main.append(box);
+ const keys=Object.keys(list).filter(k=>C.dict[k]);
+ if(!keys.length)return box.append("Your study list is empty. Go to Read, tap a word, and add it.");
+ const card=(k,toEn)=>({k,toEn});
+ const start=ks=>{
+  const q=shuffle(ks.flatMap(k=>[card(k,true),card(k,false)])),missed=new Set;
+  (function next(){
+   const c=q.shift();if(!c)return render();
+   const w=list[c.k],alts=C.dict[c.k].split("|"),ja=alts[0];
+   const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:c.toEn?"en":"ja",placeholder:c.toEn?`English (starts with "${c.k[0]}")`:"日本語で入力"});
+   const out=h("div");let answered=false;
+   const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s～~〜。、.,]|\(.*?\)/g,"");
+   const grade=ok=>{if(ok&&!missed.has(c.k+c.toEn)){w.box=Math.min(w.box+1,4);w.due=Date.now()+[0,1,3,7,14][w.box]*864e5}if(!ok){missed.add(c.k+c.toEn);w.box=0;w.due=0;q.push(c)}save();next()};
+   const check=()=>{
+    if(answered||!inp.value.trim())return;answered=true;
+    const good=c.toEn?[c.k]:[...alts,...ja.split(/[、（]/)],ok=good.some(a=>norm(a)==norm(inp.value));
+    out.replaceChildren(h("p",{className:ok?"ok":"bad",textContent:(ok?"Correct: ":"Answer: ")+(c.toEn?c.k:ja)}),btn("Next",()=>grade(ok),"main"),...ok?[]:[btn("My answer was right",()=>grade(true))]);
+    if(c.toEn)speak(c.k);
+   };
+   inp.onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();check()}};
+   box.replaceChildren(h("p",{textContent:`${q.length+1} cards left`}),h("p",{className:"big",textContent:c.toEn?ja:c.k}),inp,h("div",{className:"row"},btn("Check",check,"main")),out);
+   inp.focus();
+  })();
+ };
+ const due=keys.filter(k=>list[k].due<=Date.now());
+ box.append(h("p",{textContent:`${keys.length} words saved, ${due.length} due today`}),h("div",{className:"row"},due.length?btn("Review due words",()=>start(due),"main"):[],btn("Practice all",()=>start(keys))),
+ ...keys.map(k=>h("div",{className:"row"},btn("Remove",()=>{delete list[k];save();render()}),h("b",{textContent:k}),C.dict[k].split("|")[0])));
+}
+if(synth)synth.onvoiceschanged=()=>{const s=$("select");if(s&&!s.length)render()};
+home();
+</script></body></html>
