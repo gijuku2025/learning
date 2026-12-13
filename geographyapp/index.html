@@ -44,6 +44,7 @@ input{font:inherit;font-size:1.3rem;width:100%;padding:10px;border:2px solid var
 .tile.on{z-index:3}
 .drop{min-height:64px;border-bottom:3px solid var(--sea)}
 .passage{font-size:1.25rem;line-height:1.9;max-width:36em}
+input.gap{font-size:1.1rem;padding:2px 6px;max-width:100%}.w.lit input{border-color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
 </style></head><body><div id="app"></div><div id="pop" hidden></div>
 <script src="audio/manifest.js"></script>
 <script>
@@ -113,7 +114,7 @@ const getJSON=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw
 const fail=e=>app.replaceChildren(h("main",{},h("p",{textContent:location.protocol=="file:"?"Open this app from its GitHub Pages address. Chapter files cannot load when index.html is opened directly.":"Could not load the chapter: "+e.message})));
 async function open(i){
  try{const d=await getJSON(CHAPTERS[i].file);
-  C={dict:d.words,parts:d.parts.map(p=>[p.title,p.lines]),groups:d.review.map(g=>({from:g.from-1,to:g.to-1,quiz:g.questions.map(q=>[q.q,q.ja,q.options]),vocab:g.matching}))};
+  C={dict:d.words,parts:d.parts.map(p=>[p.title,p.lines]),groups:d.review.map(g=>({from:g.from-1,to:g.to-1,quiz:g.questions.map(q=>[q.q,q.ja,q.options]),vocab:g.matching,gaps:g.gaps}))};
   ch=i;part=grp=0;mode="read";render()}catch(e){fail(e)}
 }
 const tabs=(names,cur,pick)=>h("nav",{},names.map((n,i)=>btn(n,()=>pick(i),i==cur?"on":"")));
@@ -138,10 +139,10 @@ function read(main,top){
 }
 function review(main,top){
  const g=C.groups[grp],lines=C.parts.slice(g.from,g.to+1).flatMap(p=>p[1]);
- const acts=["quiz","match","order"],box=h("div",{className:"panel"});
- top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(["Questions","Matching","Word order"],acts.indexOf(act),i=>{act=acts[i];render()}));
+ const acts=["quiz","match","order","gap"],box=h("div",{className:"panel"});
+ top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(["Questions","Matching","Word order","Listening"],acts.indexOf(act),i=>{act=acts[i];render()}));
  main.append(box);
- if(act=="quiz")quiz(box,g);else if(act=="match")match(box,g);else order(box,lines);
+ if(act=="quiz")quiz(box,g);else if(act=="match")match(box,g);else if(act=="gap")gapFill(box,g,lines);else order(box,lines);
 }
 function quiz(box,g){
  const text=h("article",{className:"passage"},C.parts.slice(g.from,g.to+1).map(p=>h("p",{textContent:p[1].map(textOf).join(" ")}))),tg=btn("Hide text",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"Show text":"Hide text"});
@@ -182,6 +183,31 @@ function order(box,lines){
   box.replaceChildren(h("p",{textContent:"Tap the words in the correct order. Tap a word again to take it back."}),btn("Listen to the sentence",()=>speak(line)),ans,bank,
   h("div",{className:"row"},btn("Check",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"Correct!":"Not yet. Try again.";msg.className=ok?"ok":"bad"},"main"),btn("Next sentence",()=>{n++;next()})),msg);
  })();
+}
+function gapFill(box,g,lines){
+ const list=(g.gaps||[]).map(w=>w.toLowerCase()),used={},fields=[];
+ const rows=lines.map(line=>{
+  const tokens=textOf(line).split(" ");
+  /* up to two blanks per line, favouring words not yet practised */
+  const picks=tokens.map((t,i)=>[key(t),i]).filter(([k])=>list.length?list.includes(k):k.length>4).sort((a,b)=>(used[a[0]]||0)-(used[b[0]]||0)).slice(0,2);
+  picks.forEach(([k])=>used[k]=(used[k]||0)+1);
+  const els=tokens.map((t,i)=>{
+   if(!picks.some(p=>p[1]==i))return h("span",{className:"w",textContent:t});
+   const [,pre,answer,post]=t.match(/^([^A-Za-z0-9]*)(.*?)([^A-Za-z0-9%]*)$/);
+   const inp=h("input",{className:"gap",autocomplete:"off",autocapitalize:"off",spellcheck:false,ariaLabel:"Missing word",onkeydown:e=>e.key=="Enter"&&check()});
+   inp.setAttribute("autocorrect","off");inp.style.width=answer.length+3+"ch";inp.answer=answer;fields.push(inp);
+   return h("span",{className:"w"},pre,inp,post);
+  });
+  const row=h("div",{className:"line"},btn("▶",()=>speak(line,els)),h("div",{},els.map(e=>[e," "])));
+  row.play=done=>speak(line,els,done);return row;
+ });
+ const msg=h("p",{role:"status"}),bank=h("p",{hidden:true});
+ bank.textContent=shuffle([...new Set(fields.map(f=>f.answer.toLowerCase()))]).join("  /  ");
+ const check=()=>{let n=0;fields.forEach(f=>{const ok=key(f.value)==key(f.answer);n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${n} / ${fields.length} correct`};
+ const all=i=>rows[i]&&rows[i].play(()=>timers.push(setTimeout(()=>all(i+1),600)));
+ const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
+ box.append(h("p",{textContent:"Listen and type the missing words."}),h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,btn("Word bank",()=>bank.hidden=!bank.hidden)),bank,...rows,
+ h("div",{className:"row"},btn("Check",check,"main"),btn("Show answers",()=>fields.forEach(f=>{f.value=f.answer;f.classList.remove("bad")})),btn("Try again",render)),msg);
 }
 function words(main){
  const box=h("div",{className:"panel"});main.append(box);
