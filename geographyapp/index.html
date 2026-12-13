@@ -100,7 +100,7 @@ function lineEl(line){
 }
 function word(k){
  const d=C.dict[k];if(!d)return;speak(k);
- const add=btn(list[k]?"In your study list":"Add to study list",()=>{list[k]??={ja:d,box:0,due:0};save();add.textContent="In your study list"});
+ const add=btn(list[k]?"単語帳に追加ずみ":"単語帳に追加",()=>{list[k]??={ja:d,box:0,due:0};save();add.textContent="単語帳に追加ずみ"});
  pop.replaceChildren(h("div",{className:"big",textContent:k}),h("div",{lang:"ja",textContent:d.split("|")[0]}),add,btn("Listen",()=>speak(k)),btn("Close",()=>pop.hidden=true));
  pop.hidden=false;
 }
@@ -120,7 +120,7 @@ async function open(i){
 const tabs=(names,cur,pick)=>h("nav",{},names.map((n,i)=>btn(n,()=>pick(i),i==cur?"on":"")));
 function render(){
  stop();pop.hidden=true;
- const modes=["read","review","words"],top=h("div",{className:"top"},tabs(["Read","Review","Study list"],modes.indexOf(mode),i=>{mode=modes[i];render()}));
+ const modes=["read","review","words"],top=h("div",{className:"top"},tabs(["読む","復習","単語帳"],modes.indexOf(mode),i=>{mode=modes[i];render()}));
  const main=h("main",{},top);
  app.replaceChildren(h("header",{},h("div",{className:"globe"}),btn("All chapters",home),h("h1",{textContent:`${ch+1}. ${CHAPTERS[ch].title}`})),main);
  if(mode=="read")read(main,top);else if(mode=="words")words(main);else review(main,top);
@@ -140,13 +140,13 @@ function read(main,top){
 function review(main,top){
  const g=C.groups[grp],lines=C.parts.slice(g.from,g.to+1).flatMap(p=>p[1]);
  const acts=["quiz","match","order","gap"],box=h("div",{className:"panel"});
- top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(["Questions","Matching","Word order","Listening"],acts.indexOf(act),i=>{act=acts[i];render()}));
+ top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(["問題","組み合わせ","並べかえ","リスニング"],acts.indexOf(act),i=>{act=acts[i];render()}));
  main.append(box);
  if(act=="quiz")quiz(box,g);else if(act=="match")match(box,g);else if(act=="gap")gapFill(box,g,lines);else order(box,lines);
 }
 function quiz(box,g){
- const text=h("article",{className:"passage"},C.parts.slice(g.from,g.to+1).map(p=>h("p",{textContent:p[1].map(textOf).join(" ")}))),tg=btn("Hide text",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"Show text":"Hide text"});
- let n=0,score=0;const q=h("div");box.append(tg,text,h("hr"),q);
+ const text=h("article",{className:"passage"},C.parts.slice(g.from,g.to+1).map(p=>h("p",{textContent:p[1].map(textOf).join(" ")}))),tg=btn("本文を見る",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"本文を見る":"本文をかくす"});
+ text.hidden=true;let n=0,score=0;const q=h("div");box.append(tg,text,h("hr"),q);
  (function next(){
   if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`Score: ${score} / ${n}`}),btn("Try again",render,"main"));
   const [en,ja,opts]=g.quiz[n],j=h("p",{lang:"ja",textContent:ja,hidden:true});let done=false;
@@ -212,7 +212,7 @@ function gapFill(box,g,lines){
 function words(main){
  const box=h("div",{className:"panel"});main.append(box);
  const keys=Object.keys(list).filter(k=>C.dict[k]);
- if(!keys.length)return box.append("Your study list is empty. Go to Read, tap a word, and add it.");
+ if(!keys.length)return box.append("単語帳は空です。「読む」で単語をタップして追加しましょう。");
  const card=(k,toEn)=>({k,toEn});
  const start=ks=>{
   const q=shuffle(ks.flatMap(k=>[card(k,true),card(k,false)])),missed=new Set;
