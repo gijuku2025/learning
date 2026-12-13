@@ -66,6 +66,7 @@
   ],
   "review": [
     {"from": 1, "to": 3,
+     "gaps": ["land", "sea", "more", "than", "oceans", "three", "continents", "six"],
      "questions": [
       {"q":"What does the Earth have?","ja":"地球には何がありますか？","options":["Land and sea","Only land","Only sea"]},
       {"q":"Which is there more of?","ja":"多いのはどちらですか？","options":["Sea","Land","They are the same"]},
@@ -87,6 +88,7 @@
       ["六つの大陸がある","has six continents"]
      ]},
     {"from": 4, "to": 6,
+     "gaps": ["small", "island", "country", "part", "regions", "europe", "plus", "equals"],
      "questions": [
       {"q":"What is an island?","ja":"島とは何ですか？","options":["A small area of land","A large area of land","A large area of sea"]},
       {"q":"What are Europe and Asia?","ja":"ヨーロッパとアジアは何ですか？","options":["Regions","Oceans","Island countries"]},
@@ -104,6 +106,7 @@
       ["多くの小さい島国","many small island countries"]
      ]},
     {"from": 7, "to": 10,
+     "gaps": ["landlocked", "no", "many", "africa", "highest", "lowest", "deep", "smaller", "bigger", "thick", "under"],
      "questions": [
       {"q":"Which region has many landlocked countries?","ja":"内陸国が多いのはどの州ですか？","options":["Africa","Oceania","Antarctica"]},
       {"q":"Why does the Earth look round and smooth?","ja":"なぜ地球は丸くて滑らかに見えるのですか？","options":["Because it is very big","Because it has no mountains","Because it is covered with ice"]},
