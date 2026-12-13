@@ -108,10 +108,15 @@ function word(k){
 function home(){
  stop();pop.hidden=true;C=null;
  app.replaceChildren(h("header",{},h("div",{className:"globe"}),h("h1",{innerHTML:"Junior High<br>Geography"}),h("p",{textContent:"章を選んでください"})),
- h("main",{},h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.ariaLabel=`第${i+1}章 ${c?c.ja:"準備中"}`;return b}))));
+ h("main",{},h("div",{className:"row"},btn(`単語帳（今日の復習：${Object.values(list).filter(w=>w.ja&&w.due<=Date.now()).length}）`,study,"main")),h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.ariaLabel=`第${i+1}章 ${c?c.ja:"準備中"}`;return b}))));
 }
 const getJSON=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw Error(f+" not found");return r.json()};
 const fail=e=>app.replaceChildren(h("main",{},h("p",{textContent:location.protocol=="file:"?"Open this app from its GitHub Pages address. Chapter files cannot load when index.html is opened directly.":"Could not load the chapter: "+e.message})));
+function study(){
+ stop();pop.hidden=true;C=null;
+ const main=h("main",{},h("nav",{},btn("← 章を選ぶ",home)));
+ app.replaceChildren(main);words(main,study);
+}
 async function open(i){
  try{const d=await getJSON(CHAPTERS[i].file);
   C={dict:d.words,parts:d.parts.map(p=>[p.title,p.lines]),groups:d.review.map(g=>({from:g.from-1,to:g.to-1,quiz:g.questions.map(q=>[q.q,q.ja,q.options]),vocab:g.matching,gaps:g.gaps}))};
@@ -210,16 +215,16 @@ function gapFill(box,g,lines){
  box.append(h("p",{textContent:"英語を聞いて、ぬけている単語を入力しましょう。"}),h("div",{className:"row"},btn("全部聞く",()=>all(0),"main"),btn("止める",stop),slow,btn("単語のヒント",()=>bank.hidden=!bank.hidden)),bank,...rows,
  h("div",{className:"row"},btn("答え合わせ",check,"main"),btn("答えを見る",()=>fields.forEach(f=>{f.value=f.answer;f.classList.remove("bad")})),btn("もう一度",render)),msg);
 }
-function words(main){
+function words(main,redraw=render){
  const box=h("div",{className:"panel"});main.append(box);
- const keys=Object.keys(list).filter(k=>C.dict[k]);
+ const keys=Object.keys(list).filter(k=>list[k].ja);
  if(!keys.length)return box.append("単語帳は空です。「読む」で単語をタップして追加しましょう。");
  const card=(k,toEn)=>({k,toEn});
  const start=ks=>{
   const q=shuffle(ks.flatMap(k=>[card(k,true),card(k,false)])),missed=new Set,dueAtStart=new Set(ks.filter(k=>list[k].due<=Date.now()));
   (function next(){
-   const c=q.shift();if(!c)return render();
-   const w=list[c.k],alts=C.dict[c.k].split("|"),ja=alts[0];
+   const c=q.shift();if(!c)return redraw();
+   const w=list[c.k],alts=w.ja.split("|"),ja=alts[0];
    const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:c.toEn?"en":"ja",placeholder:c.toEn?`英語で入力（最初の文字は ${c.k[0]}）`:"日本語で入力"});
    const out=h("div");let answered=false;
    const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s～~〜。、.,]|\(.*?\)/g,"");
@@ -241,7 +246,7 @@ function words(main){
  };
  const due=keys.filter(k=>list[k].due<=Date.now());
  box.append(h("p",{textContent:`保存した単語：${keys.length}　今日の復習：${due.length}`}),h("div",{className:"row"},due.length?btn("今日の単語を復習",()=>start(due),"main"):[],btn("全部練習する",()=>start(keys))),
- ...keys.map(k=>h("div",{className:"row"},btn("削除",()=>{delete list[k];save();render()}),h("b",{textContent:k}),C.dict[k].split("|")[0])));
+ ...keys.map(k=>h("div",{className:"row"},btn("削除",()=>{delete list[k];save();redraw()}),h("b",{textContent:k}),list[k].ja.split("|")[0])));
 }
 if(synth)synth.onvoiceschanged=()=>{const s=$("select");if(s&&!s.length)render()};
 getJSON("data/chapters.json").then(c=>{CHAPTERS=c;home()}).catch(fail);
