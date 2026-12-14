@@ -66,7 +66,7 @@ const R=(s,r)=>r?`<ruby>${s}<rt>${r}</rt></ruby>`:s;
 const J=t=>t.replace(/\{([^|}]+)\|([^}]+)\}/g,"<ruby>$1<rt>$2</rt></ruby>");
 /* a line is written as: surface/reading/English  (bare punctuation has no slashes; _ = space) */
 const parse=l=>l.split(" ").map(k=>{const a=k.split("/");return a.length<3?{s:k,p:1}:{s:a[0],r:a[1],g:a[2].replace(/_/g," ")}});
-const txt=tk=>tk.map(t=>t.s).join(""),words=tk=>tk.filter(t=>!t.p);
+const txt=tk=>tk.map(t=>t.s).join(""),wds=tk=>tk.filter(t=>!t.p);
 const starts=tk=>{let p=0;return tk.map(t=>{const s=p;p+=t.s.length;return s})};
 const applyF=()=>document.body.classList.toggle("nofuri",!set.furi);applyF();
 const furi=()=>{const b=btn("Furigana",()=>{set.furi=!set.furi;save();applyF();b.className=set.furi?"on":""},set.furi?"on":"");return b};
@@ -192,9 +192,9 @@ function match(box,g){
  box.append(msg,h("div",{className:"row"},tiles),h("div",{className:"pair"},slots.flat()));
 }
 function order(box,lines){
- const ok=lines.filter(l=>words(l).length>3),pool=shuffle(ok.length?ok:lines);let n=0;
+ const ok=lines.filter(l=>wds(l).length>3),pool=shuffle(ok.length?ok:lines);let n=0;
  (function next(){
-  stop();const tk=pool[n%pool.length],ws=words(tk),want=ws.map(t=>t.s).join("");
+  stop();const tk=pool[n%pool.length],ws=wds(tk),want=ws.map(t=>t.s).join("");
   const ans=h("div",{className:"row drop"}),bank=h("div",{className:"row"}),msg=h("p",{role:"status"});let dg;
   [ans,bank].forEach(z=>{z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();const t=e.target.closest("button");if(dg)z.insertBefore(dg,t&&t!=dg&&z.contains(t)?t:null);msg.textContent=msg.className=""}});
   let sh=shuffle(ws);if(ws.length>1&&sh.map(t=>t.s).join("")==want)sh.reverse();
