@@ -1,0 +1,46 @@
+{
+  "parts": [
+    {"title": "Introduction", "lines": [
+      "日本/にほん/Japan の//of 最高峰/さいこうほう/highest_peak の//of 富士山/ふじさん/Mt._Fuji は//topic_marker 、 日本/にほん/Japan の//of ランドマーク//landmark である//is_(formal) 。",
+      "文化的な/ぶんかてきな/cultural 歴史/れきし/history は//topic_marker 1000年以上/せんねんいじょう/over_1000_years だが//but_(it_is) 、 地学的/ちがくてき/geological には//as_for 70万年以上/ななじゅうまんねんいじょう/over_700,000_years を//object_marker 遡る/さかのぼる/to_trace_back ことができる//can_do 。",
+      "現在/げんざい/the_present も//also 活動期/かつどうき/active_period 真っ只中/まっただなか/right_in_the_middle の//of 活火山/かっかざん/active_volcano である//is_(formal) 。",
+      "2013年/にせんじゅうさんねん/the_year_2013 、 富士山/ふじさん/Mt._Fuji は//topic_marker 世界文化遺産/せかいぶんかいさん/World_Cultural_Heritage に//to 登録された/とうろくされた/was_registered 。"
+    ]},
+    {"title": "Place and faith", "lines": [
+      "富士山/ふじさん/Mt._Fuji は//topic_marker 、 静岡県/しずおかけん/Shizuoka_Prefecture と//and 山梨県/やまなしけん/Yamanashi_Prefecture に//in またがる//to_straddle 標高/ひょうこう/elevation 3776.24m/さんぜんななひゃくななじゅうろくてんにじゅうよんメートル/3,776.24_m の//of 独立峰/どくりつほう/isolated_peak である//is_(formal) 。",
+      "富士山/ふじさん/Mt._Fuji は//topic_marker 、 古くから/ふるくから/since_long_ago 霊峰/れいほう/sacred_mountain として//as も//also 崇められてきた/あがめられてきた/has_been_revered 。",
+      "江戸時代/えどじだい/Edo_period には//in 、 富士山/ふじさん/Mt._Fuji に//to 登る/のぼる/to_climb 富士講/ふじこう/Fuji-kō_(pilgrim_group) という//called 一派/いっぱ/a_group が//subject_marker できた//was_formed 。"
+    ]},
+    {"title": "Art and danger", "lines": [
+      "浮世絵師/うきよえし/ukiyo-e_artist の//of 葛飾北斎/かつしかほくさい/Katsushika_Hokusai は//topic_marker 、 『富嶽三十六景』/ふがくさんじゅうろっけい/Thirty-Six_Views_of_Mt._Fuji を//object_marker 出版した/しゅっぱんした/published 。",
+      "宝永噴火/ほうえいふんか/Hōei_eruption から//since 約300年/やくさんびゃくねん/about_300_years が//subject_marker 経過して/けいかして/has_passed 、 いつ//when 噴火して/ふんかして/erupt も//even おかしくない//not_surprising 状況/じょうきょう/situation にある//to_be_in_(a_state) 。",
+      "世界/せかい/world に//in 名だたる/なだたる/renowned 美/び/beauty と//and 、 最大級/さいだいきゅう/biggest-class の//of 自然/しぜん/nature の//of 危険/きけん/danger とを//and_(both) 併せ持つ/あわせもつ/to_have_both 畏怖/いふ/awe の//of 対象/たいしょう/object が//subject_marker 、 富士山/ふじさん/Mt._Fuji である//is_(formal) 。"
+    ]}
+  ],
+  "review": [
+    {"from": 1, "to": 3,
+     "gaps": ["富士山", "日本", "歴史", "活火山", "世界", "自然", "危険", "霊峰", "登る", "出版した"],
+     "questions": [
+      {"q": "{富士山|ふじさん}は{何県|なにけん}と{何県|なにけん}にありますか。", "options": ["{静岡県|しずおかけん}と{山梨県|やまなしけん}", "{東京都|とうきょうと}と{神奈川県|かながわけん}", "{長野県|ながのけん}と{岐阜県|ぎふけん}"]},
+      {"q": "{富士山|ふじさん}は{何年|なんねん}に{世界文化遺産|せかいぶんかいさん}になりましたか。", "options": ["2013{年|ねん}", "1707{年|ねん}", "1831{年|ねん}"]},
+      {"q": "{富嶽三十六景|ふがくさんじゅうろっけい}を{出版|しゅっぱん}した{人|ひと}は{誰|だれ}ですか。", "options": ["{葛飾北斎|かつしかほくさい}", "{徳川家康|とくがわいえやす}", "{平山郁夫|ひらやまいくお}"]},
+      {"q": "{富士山|ふじさん}は、{今|いま}どんな{山|やま}ですか。", "options": ["{活火山|かっかざん}です。", "{動|うご}かない{山|やま}です。", "{低|ひく}い{山|やま}です。"]},
+      {"q": "{江戸時代|えどじだい}に、{富士講|ふじこう}は{何|なに}をしましたか。", "options": ["{富士山|ふじさん}に{登|のぼ}りました。", "{絵|え}をかきました。", "{城|しろ}をつくりました。"]},
+      {"q": "{富士山|ふじさん}の{高|たか}さは{何|なん}メートルですか。（{数字|すうじ}で）", "accept": ["3776", "三千七百七十六", "さんぜんななひゃく"], "answer": "3776.24メートル"},
+      {"q": "{宝永噴火|ほうえいふんか}から{約|やく}{何年|なんねん}ですか。（{数字|すうじ}で）", "accept": ["300", "三百", "さんびゃく"], "answer": "{約|やく}300{年|ねん}"},
+      {"q": "{日本|にほん}でいちばん{高|たか}い{山|やま}は{何|なん}ですか。", "accept": ["富士山", "ふじさん", "ふじ"], "answer": "{富士山|ふじさん}"}
+     ],
+     "matching": [
+      ["{富士山|ふじさん}", "Mt. Fuji"],
+      ["{世界文化遺産|せかいぶんかいさん}", "World Cultural Heritage"],
+      ["{静岡県|しずおかけん}", "Shizuoka Prefecture"],
+      ["{山梨県|やまなしけん}", "Yamanashi Prefecture"],
+      ["{活火山|かっかざん}", "active volcano"],
+      ["{独立峰|どくりつほう}", "isolated peak"],
+      ["{霊峰|れいほう}", "sacred mountain"],
+      ["{登|のぼ}る", "to climb"],
+      ["{出版|しゅっぱん}した", "published"],
+      ["{危険|きけん}", "danger"]
+     ]}
+  ]
+}
