@@ -45,7 +45,7 @@ input{font:inherit;font-size:1.3rem;width:100%;padding:10px;border:2px solid var
 .drop{min-height:72px;border-bottom:3px solid var(--sea)}
 .passage{font-size:1.25rem;line-height:2.4;max-width:36em}
 input.gap{font-size:1.1rem;padding:2px 6px;max-width:100%}.lit input{border-color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
-.chipw{font-size:1.2rem;line-height:2.1;cursor:grab}
+.cen{text-align:center}.cen input{text-align:center}.cen .row{justify-content:center}.cen .passage{margin:0 auto}.jbig{font-size:3.6rem;line-height:2.1;font-weight:500}mark{background:var(--sun);border-radius:4px;padding:0 3px;color:var(--ink)}.chipw{font-size:1.2rem;line-height:2.1;cursor:grab}
 </style></head><body><div id="app"></div><div id="pop" hidden></div>
 <script src="audio/manifest.js"></script>
 <script>
@@ -58,6 +58,14 @@ const save=()=>{try{localStorage.isWords=JSON.stringify(list);localStorage.isSet
 let list=load("isWords",{}),set=load("isSet",{rate:.85,voice:"",furi:true});
 let CHAPTERS=[],C,ch,part=0,mode="read",grp=0,act="quiz",run=0,timers=[],utter;
 const A=window.AUDIO||{lines:{},words:{}},player=new Audio();
+/* SRS: each saved word has two cards (e: Japanese→English, j: English→Japanese).
+   st "l" = learning phase (needs 2 correct answers), st "r" = graduated review card */
+const nc=()=>({st:"l",step:0,ivl:0,ease:2.5,due:0,lapses:0,reps:0});
+const mk=(t,tk)=>({s:t.s,r:t.r,g:t.g,intro:0,c:{e:nc(),j:nc()},x:tk&&{h:tk.map(u=>u.p?u.s:u===t?`<mark>${R(u.s,u.r)}</mark>`:R(u.s,u.r)).join(""),t:txt(tk)}});
+const day=n=>{const d=new Date;d.setHours(0,0,0,0);d.setDate(d.getDate()+n);return d.getTime()};
+Object.values(list).forEach(w=>{if(!w.c){w.c={e:nc(),j:nc()};w.intro=0}});
+const cards=f=>Object.values(list).flatMap(w=>["e","j"].map(d=>({w,d,c:w.c[d]}))).filter(x=>x.w.g&&f(x));
+const dueN=()=>cards(x=>x.w.intro&&x.c.st=="r"&&x.c.due<=Date.now()).length;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const h=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.flat(Infinity));return e};
 const btn=(t,fn,cls="")=>h("button",{type:"button",textContent:t,onclick:fn,className:cls});
@@ -76,12 +84,19 @@ const synth=window.speechSynthesis;
 const voices=()=>(synth?.getVoices()||[]).filter(v=>v.lang.replace("_","-").toLowerCase().startsWith("ja"));
 const score=v=>(/premium|enhanced|natural|neural|siri/i.test(v.name)?10:0)+(/kyoko|otoya|o-ren|nanami|keita|google/i.test(v.name)?3:0)+(v.localService?0:1);
 const voice=()=>voices().find(v=>v.name==set.voice)||voices().sort((a,b)=>score(b)-score(a))[0];
-function stop(){run++;timers.forEach(clearTimeout);timers=[];synth?.cancel();player.pause();document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"))}
+let paused=false,usingAudio=false;
+const syncP=()=>document.querySelectorAll(".pz").forEach(b=>b.textContent=paused?"Resume":"Pause");
+function pauseToggle(){
+ if(paused){paused=false;usingAudio?player.play():synth?.resume()}
+ else if(usingAudio?!player.paused:synth?.speaking){paused=true;if(usingAudio)player.pause();else{synth.pause();timers.forEach(clearTimeout);timers=[]}}
+ syncP()}
+const pz=()=>btn("Pause",pauseToggle,"pz");
+function stop(){run++;paused=false;timers.forEach(clearTimeout);timers=[];synth?.cancel();synth?.resume();syncP();player.pause();document.querySelectorAll(".lit").forEach(e=>e.classList.remove("lit"))}
 function speak(text,spans=[],done,st=[]){
- stop();const id=run;
+ stop();usingAudio=false;const id=run;
  const light=i=>spans.forEach((s,j)=>s.classList.toggle("lit",i==j));
  const at=c=>st.findLastIndex(s=>s<=c);
- const end=()=>{if(id!=run)return;timers.forEach(clearTimeout);light(-1);done?.()};
+ const end=()=>{if(id!=run)return;timers.forEach(clearTimeout);light(-1);if(typeof done=="function")done()};
  const tts=()=>{
   if(!synth)return;
   utter=new SpeechSynthesisUtterance(text);const v=voice();if(v)utter.voice=v;utter.lang=v?.lang||"ja-JP";utter.rate=set.rate;
@@ -93,20 +108,20 @@ function speak(text,spans=[],done,st=[]){
  };
  const rec=A.lines[text]||(A.words[text]&&[A.words[text]]);
  if(!rec)return tts();
- const [src,times]=rec,rate=set.rate<.8?.75:1;
+ usingAudio=true;const [src,times]=rec,rate=set.rate<.8?.6:1;
  player.src=src;player.defaultPlaybackRate=player.playbackRate=rate;
- player.onended=end;player.onerror=()=>id==run&&tts();
+ player.onended=end;player.onerror=()=>{if(id==run){usingAudio=false;tts()}};
  timers.push(setInterval(()=>{const t=player.currentTime;if(!player.paused)light(times?times.findLastIndex(x=>x<=t):at(t/player.duration*text.length))},40));
  player.play().catch(()=>{});
 }
 function lineEl(tk){
- const spans=tk.map(t=>t.p?h("span",{textContent:t.s}):h("span",{className:"w",innerHTML:R(t.s,t.r),tabIndex:0,onclick:()=>word(t),onkeydown:e=>{if(e.key=="Enter")word(t)}}));
+ const spans=tk.map(t=>t.p?h("span",{textContent:t.s}):h("span",{className:"w",innerHTML:R(t.s,t.r),tabIndex:0,onclick:()=>word(t,tk),onkeydown:e=>{if(e.key=="Enter")word(t,tk)}}));
  const text=txt(tk),st=starts(tk),el=h("div",{className:"line"},btn("▶",()=>speak(text,spans,0,st)),h("div",{},spans));
  el.play=done=>speak(text,spans,done,st);return el;
 }
-function word(t){
- speak(t.r||t.s);const k=t.s;
- const add=btn(list[k]?"✓ In word list":"+ Add to word list",()=>{list[k]??={s:t.s,r:t.r,g:t.g,box:0,due:0};save();add.textContent="✓ In word list"});
+function word(t,tk){
+ speak(t.r||t.s);const k=t.s;if(list[k]&&!list[k].x&&tk){list[k].x=mk(t,tk).x;save()}
+ const add=btn(list[k]?"✓ In word list":"+ Add to word list",()=>{list[k]??=mk(t,tk);save();add.textContent="✓ In word list"});
  pop.replaceChildren(h("div",{className:"big",innerHTML:R(t.s,t.r)}),h("div",{textContent:t.g}),add,btn("Listen",()=>speak(t.r||t.s)),btn("Close",()=>pop.hidden=true));
  pop.hidden=false;
 }
@@ -114,7 +129,7 @@ function word(t){
 function home(){
  stop();pop.hidden=true;C=null;
  app.replaceChildren(h("header",{},h("div",{className:"globe"}),h("h1",{innerHTML:"Independent<br>Study"}),h("p",{textContent:"Choose a chapter"})),
- h("main",{},h("div",{className:"row"},btn(`Word list (due today: ${Object.values(list).filter(w=>w.g&&w.due<=Date.now()).length})`,study,"main"),furi()),h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.ariaLabel=`Chapter ${i+1}: ${c?c.title+" "+c.ja:"coming soon"}`;if(c)b.title=c.title+" "+c.ja;return b}))));
+ h("main",{},h("div",{className:"row"},btn(`Word list (due today: ${dueN()})`,study,"main"),furi()),h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.ariaLabel=`Chapter ${i+1}: ${c?c.title+" "+c.ja:"coming soon"}`;if(c)b.title=c.title+" "+c.ja;return b}))));
 }
 const getJSON=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw Error(f+" not found");return r.json()};
 const fail=e=>app.replaceChildren(h("main",{},h("p",{textContent:location.protocol=="file:"?"Chapter files cannot load when index.html is opened directly. Use the GitHub Pages address, or run “python3 -m http.server” in this folder and open http://localhost:8000.":"Could not load the chapter: "+e.message})));
@@ -144,8 +159,8 @@ function read(main,top){
  const all=i=>els[i]&&els[i].play(()=>timers.push(setTimeout(()=>all(i+1),300)));
  const sel=h("select",{ariaLabel:"Voice",onchange:()=>{set.voice=sel.value;save()}},voices().map(v=>h("option",{value:v.name,textContent:v.name})));
  sel.value=voice()?.name;sel.hidden=!!A.lines[txt(lines[0])]||!voices().length;
- const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
- main.append(h("div",{className:"panel"},h("h2",{textContent:title}),els,h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,sel)),
+ const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.5;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
+ main.append(h("div",{className:"panel"},h("h2",{textContent:title}),els,h("div",{className:"row"},btn("Play all",()=>all(0),"main"),pz(),slow,sel)),
  h("p",{textContent:"Tap a word to see its meaning and add it to your word list."}));
  if(part<C.parts.length-1)main.append(btn("Next part",()=>{part++;render()},"main"));
 }
@@ -199,7 +214,7 @@ function order(box,lines){
   [ans,bank].forEach(z=>{z.ondragover=e=>e.preventDefault();z.ondrop=e=>{e.preventDefault();const t=e.target.closest("button");if(dg)z.insertBefore(dg,t&&t!=dg&&z.contains(t)?t:null);msg.textContent=msg.className=""}});
   let sh=shuffle(ws);if(ws.length>1&&sh.map(t=>t.s).join("")==want)sh.reverse();
   bank.append(...sh.map(t=>{const b=h("button",{type:"button",className:"chipw",lang:"ja",draggable:true,innerHTML:R(t.s,t.r),ondragstart:()=>dg=b,onclick:()=>{(b.parentNode==bank?ans:bank).append(b);msg.textContent=msg.className=""}});b.dataset.v=t.s;return b}));
-  box.replaceChildren(h("p",{textContent:"Listen, then put the words in order. Drag them, or tap to move a word (tap again to undo)."}),btn("Listen",()=>speak(txt(tk))),ans,bank,
+  box.replaceChildren(h("p",{textContent:"Listen, then put the words in order. Drag them, or tap to move a word (tap again to undo)."}),btn("Listen",()=>speak(txt(tk))),pz(),ans,bank,
   h("div",{className:"row"},btn("Check",()=>{const good=[...ans.children].map(b=>b.dataset.v).join("")==want;msg.textContent=good?"Correct!":"Not quite. Try again.";msg.className=good?"ok":"bad"},"main"),btn("Next sentence",()=>{n++;next()})),msg);
  })();
 }
@@ -222,42 +237,67 @@ function gapFill(box,g,lines){
  bank.innerHTML=shuffle([...new Set(fields.map(f=>R(f.t.s,f.t.r)))]).join(" ・ ");
  const check=()=>{let n=0;fields.forEach(f=>{const v=f.value.trim(),ok=v==f.t.s||v==f.t.r;n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${n} of ${fields.length} correct`};
  const all=i=>rows[i]&&rows[i].play(()=>timers.push(setTimeout(()=>all(i+1),600)));
- const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
- box.append(h("p",{textContent:"Listen and type the missing words (kanji or kana)."}),h("div",{className:"row"},btn("Play all",()=>all(0),"main"),btn("Stop",stop),slow,btn("Word hints",()=>bank.hidden=!bank.hidden)),bank,...rows,
+ const slow=btn("Slow",()=>{set.rate=set.rate<.8?.85:.5;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
+ box.append(h("p",{textContent:"Listen and type the missing words (kanji or kana)."}),h("div",{className:"row"},btn("Play all",()=>all(0),"main"),pz(),slow,btn("Word hints",()=>bank.hidden=!bank.hidden)),bank,...rows,
  h("div",{className:"row"},btn("Check",check,"main"),btn("Show answers",()=>fields.forEach(f=>{f.value=f.t.s;f.classList.remove("bad")})),btn("Start over",render)),msg);
 }
 function words(main,redraw=render){
  const box=h("div",{className:"panel"});main.append(box);
- const keys=Object.keys(list).filter(k=>list[k].g);
- if(!keys.length)return box.append("Your word list is empty. Tap words while reading to add them.");
- const card=(k,toEn)=>({k,toEn});
- const start=ks=>{
-  const q=shuffle(ks.flatMap(k=>[card(k,true),card(k,false)])),missed=new Set,dueAtStart=new Set(ks.filter(k=>list[k].due<=Date.now()));
+ const all=Object.values(list).filter(w=>w.g);
+ if(!all.length)return box.append("Your word list is empty. Tap words while reading to add them.");
+ const fresh=all.filter(w=>!w.intro),pend=cards(x=>x.w.intro&&x.c.st=="l"),due=cards(x=>x.w.intro&&x.c.st=="r"&&x.c.due<=Date.now());
+ const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s.,;]|\(.*?\)/g,"");
+ const finish=()=>box.replaceChildren(h("p",{className:"big",textContent:"Session complete 🎉"}),btn("Back to words",redraw,"main"));
+ function session(q,free){
+  box.className="panel cen";q=[...q];
   (function next(){
-   const c=q.shift();if(!c)return redraw();
-   const w=list[c.k];
-   const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:c.toEn?"en":"ja",placeholder:c.toEn?`Type the English (starts with “${w.g[0]}”)`:"Type the Japanese (kanji or kana)"});
-   const out=h("div");let answered=false;
-   const norm=s=>s.normalize("NFKC").toLowerCase().replace(/[\s.,;]|\(.*?\)/g,"");
+   const it=q.shift();if(!it)return finish();
+   const {w,d}=it,c=w.c[d],toEn=d=="e",out=h("div");let answered=false;
+   const inp=h("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false,lang:toEn?"en":"ja",placeholder:toEn?`Type the English (starts with “${w.g[0]}”)`:"Type the Japanese (kanji or kana)"});
    const grade=ok=>{
-    if(!ok){missed.add(c.k);w.box=0;w.due=0;q.push(c)}
-    /* move up one level only when the word was due and both directions were right */
-    else if(dueAtStart.has(c.k)&&!missed.has(c.k)&&!q.some(x=>x.k==c.k)){w.box=Math.min(w.box+1,4);const d=new Date;d.setHours(0,0,0,0);d.setDate(d.getDate()+[0,1,3,7,14][w.box]);w.due=d.getTime()}
-    save();next()};
+    if(!free){
+     if(c.st=="l"){if(ok){if(++c.step>=2){c.st="r";c.ivl=1;c.due=day(1);c.reps++}}else c.step=0}
+     else if(ok){if(it.m)c.ivl=Math.max(1,Math.round(c.ivl*.4));else{c.ivl=Math.max(c.ivl+1,Math.round(c.ivl*c.ease));c.ease=Math.min(3,c.ease+.05)}c.due=day(c.ivl);c.reps++}
+     else if(!it.m){c.lapses++;c.ease=Math.max(1.3,c.ease-.2)}
+     save()}
+    /* missed cards come back in a few cards; learning cards return until they graduate */
+    if(ok){if(!free&&c.st=="l")q.splice(Math.min(4,q.length),0,it)}
+    else{it.m=1;q.splice(Math.min(3,q.length),0,it)}
+    next()};
    const check=()=>{
     if(answered||!inp.value.trim())return;answered=true;
-    const v=norm(inp.value),ok=c.toEn?w.g.split(/[;,]/).map(norm).some(a=>a&&(a==v||(v.length>2&&a.includes(v)))):[w.s,w.r].some(a=>a&&norm(a)==v);
-    out.replaceChildren(h("p",{className:ok?"ok":"bad",innerHTML:(ok?"✓ ":"✗ Answer: ")+R(w.s,w.r)+" = "+w.g}),btn("Next",()=>grade(ok),"main"),...ok?[]:[btn("I was right",()=>grade(true))]);
+    const v=norm(inp.value),ok=toEn?w.g.split(/[;,]/).map(norm).some(a=>a&&(a==v||(v.length>2&&a.includes(v)))):[w.s,w.r].some(a=>a&&norm(a)==v);
+    out.replaceChildren(h("p",{className:(ok?"ok":"bad")+" big",innerHTML:(ok?"✓ ":"✗ Answer: ")+R(w.s,w.r)+" = "+w.g}),btn("Next",()=>grade(ok),"main"),...ok?[]:[btn("I was right",()=>grade(true))]);
     speak(w.r||w.s);
    };
    inp.onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();check()}};
-   box.replaceChildren(h("p",{textContent:`${q.length+1} cards left`}),h("p",{className:"big",lang:c.toEn?"ja":"en",innerHTML:c.toEn?R(w.s,w.r):w.g}),inp,h("div",{className:"row"},btn("Check",check,"main")),out);
+   const mc=!free&&c.st=="l"&&c.step==0&&all.length>3;
+   const head=h("p",{className:"mut",textContent:`${q.length+1} cards left · ${free?"Practice":c.st=="l"?"Learning":"Review"}${mc?" · choose":""}`}),
+    q0=h("p",{className:toEn?"jbig":"big",lang:toEn?"ja":"en",innerHTML:toEn?R(w.s,w.r):w.g});
+   if(mc){
+    const os=shuffle([w,...shuffle(all.filter(x=>x!==w&&(toEn?x.g!=w.g:x.s!=w.s))).slice(0,3)]);
+    const bs=os.map(x=>h("button",{type:"button",className:"opt",lang:toEn?"en":"ja",innerHTML:toEn?x.g:R(x.s,x.r),onclick:()=>{if(answered)return;answered=true;const ok=x==w;bs[os.indexOf(x)].classList.add(ok?"ok":"bad");if(!ok)bs[os.indexOf(w)].classList.add("ok");speak(w.r||w.s);out.replaceChildren(btn("Next",()=>grade(ok),"main"))}}));
+    box.replaceChildren(head,q0,...bs,out);return}
+   box.replaceChildren(head,q0,inp,h("div",{className:"row"},btn("Check",check,"main")),out);
    inp.focus();
   })();
- };
- const due=keys.filter(k=>list[k].due<=Date.now());
- box.append(h("p",{textContent:`Saved words: ${keys.length} · Due today: ${due.length}`}),h("div",{className:"row"},due.length?btn("Review today’s words",()=>start(due),"main"):[],btn("Practise all",()=>start(keys))),
- ...keys.map(k=>h("div",{className:"row"},btn("Delete",()=>{delete list[k];save();redraw()}),h("b",{lang:"ja",innerHTML:R(list[k].s,list[k].r)}),list[k].g)));
+ }
+ function learn(){
+  box.className="panel cen";const batch=fresh.slice(0,5);let i=0;
+  (function intro(){
+   if(i>=batch.length){batch.forEach(w=>w.intro=1);save();return session(shuffle([...pend.map(x=>({w:x.w,d:x.d})),...batch.flatMap(w=>["e","j"].map(d=>({w,d})))]))}
+   const w=batch[i];speak(w.r||w.s);
+   box.replaceChildren(h("p",{className:"mut",textContent:`New word ${i+1} of ${batch.length}`}),h("p",{className:"jbig",lang:"ja",innerHTML:R(w.s,w.r)}),h("p",{className:"big",textContent:w.g}),...(w.x?[h("p",{className:"mut",textContent:"From the reading:"}),h("p",{className:"passage",lang:"ja",innerHTML:w.x.h}),btn("▶ Hear the sentence",()=>speak(w.x.t))]:[]),h("p",{className:"mut",textContent:"Say it out loud, then continue."}),h("div",{className:"row"},btn("Listen",()=>speak(w.r||w.s)),btn(i<batch.length-1?"Next word":"Start practice",()=>{i++;intro()},"main")));
+  })();
+ }
+ const status=w=>!w.intro?"New":["e","j"].every(d=>w.c[d].st=="r")?"Next review "+new Date(Math.min(w.c.e.due,w.c.j.due)).toLocaleDateString():"Learning";
+ const bl=btn(`Learn new words${fresh.length?` (${Math.min(5,fresh.length)})`:""}`,learn,"main"),br=btn(`Review due (${due.length})`,()=>session(shuffle(due.map(x=>({w:x.w,d:x.d})))),"main");
+ bl.disabled=!fresh.length&&!pend.length;br.disabled=!due.length;
+ const intro=all.filter(w=>w.intro);
+ box.append(h("p",{textContent:`New: ${fresh.length} · Learning: ${pend.length} cards · Due for review: ${due.length} cards`}),
+  h("p",{className:"mut",textContent:"New words are introduced a few at a time. Each new card is answered twice, first by choosing, then by typing. Once graduated, it is reviewed at growing intervals."}),
+  h("div",{className:"row"},bl,br,btn("Extra practice (no scheduling)",()=>intro.length&&session(shuffle(intro.flatMap(w=>["e","j"].map(d=>({w,d})))),true))),
+  ...all.map(w=>h("div",{className:"row"},btn("🔊",()=>speak(w.r||w.s)),h("b",{lang:"ja",innerHTML:R(w.s,w.r)}),w.g,h("small",{textContent:" · "+status(w)}))));
 }
 if(synth)synth.onvoiceschanged=()=>{const s=$("select");if(s&&!s.length)render()};
 getJSON("data/chapters.json").then(c=>{CHAPTERS=c;home()}).catch(fail);
