@@ -45,6 +45,11 @@ input{font:inherit;font-size:1.3rem;width:100%;padding:10px;border:2px solid var
 .passage{font-size:1.25rem;line-height:1.9;max-width:36em}
 input.gap{font-size:1.1rem;padding:2px 6px;max-width:100%}.w.lit input{border-color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
 header .back{background:none;border:0;padding:0 0 8px;color:#fff;position:relative;z-index:1;display:block}
+.ph{text-decoration:underline dotted var(--sea) 2px;text-underline-offset:6px}
+#pop{max-height:80vh;overflow:auto}
+.bar{position:absolute;left:12px;right:12px;bottom:10px;height:6px;border-radius:3px;background:#0004;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun)}
+.grid button{position:relative}
 </style></head><body><div id="app"></div><div id="pop" hidden></div>
 <script src="audio/manifest.js"></script>
 <script>
@@ -54,7 +59,7 @@ window.onerror=m=>{document.getElementById("app").insertAdjacentText("afterbegin
 const $=s=>document.querySelector(s),app=$("#app"),pop=$("#pop");
 const load=(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}};
 const save=()=>{try{localStorage.geoWords=JSON.stringify(list);localStorage.geoSet=JSON.stringify(set)}catch{}};
-let list=load("geoWords",{}),set=load("geoSet",{rate:.85,voice:""});
+let prog=load("geoProg",{}),list=load("geoWords",{}),set=load("geoSet",{rate:.85,voice:""});
 let CHAPTERS=[],C,ch,part=0,mode="read",grp=0,act="quiz",run=0,timers=[],utter;
 const A=window.AUDIO||{lines:{},words:{}},player=new Audio();
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -93,22 +98,45 @@ function speak(line,spans=[],done){
  timers.push(setInterval(()=>{const t=player.currentTime;if(!player.paused)light(times?times.findLastIndex(x=>x<=t):at(t/player.duration*text.length))},40));
  player.play().catch(()=>{});
 }
+function phraseMap(tokens){
+ const keys=tokens.map(key),at=[];
+ /* longest first; a phrase never runs across punctuation */
+ Object.keys(C.phrases).sort((a,b)=>b.split(" ").length-a.split(" ").length).forEach(p=>{
+  const want=p.split(" ");
+  keys.forEach((_,i)=>{if(want.every((w,j)=>keys[i+j]==w&&!at[i+j]&&(j==want.length-1||!/[.,?!]$/.test(tokens[i+j]))))want.forEach((_,j)=>at[i+j]=p)});
+ });
+ return at;
+}
 function lineEl(line){
- const spans=textOf(line).split(" ").map(t=>h("span",{className:"w",textContent:t,tabIndex:0,onclick:()=>word(key(t)),onkeydown:e=>{if(e.key=="Enter")word(key(t))}}));
+ const tokens=textOf(line).split(" "),at=phraseMap(tokens);
+ const spans=tokens.map((t,i)=>{const go=()=>word(key(t),at[i]);return h("span",{className:at[i]?"w ph":"w",textContent:t,tabIndex:0,onclick:go,onkeydown:e=>{if(e.key=="Enter")go()}})});
  const el=h("div",{className:"line"},btn("▶",()=>speak(line,spans)),h("div",{},spans.map(s=>[s," "])));
  el.spans=spans;return el;
 }
-function word(k){
- const d=C.dict[k];if(!d)return;speak(k);
+function entry(k,d){
  const add=btn(list[k]?"単語帳に追加ずみ":"単語帳に追加",()=>{list[k]??={ja:d,box:0,due:0};save();add.textContent="単語帳に追加ずみ"});
- pop.replaceChildren(h("div",{className:"big",textContent:k}),h("div",{lang:"ja",textContent:d.split("|")[0]}),add,btn("聞く",()=>speak(k)),btn("閉じる",()=>pop.hidden=true));
+ return h("div",{},h("div",{className:"big",textContent:k}),h("div",{lang:"ja",textContent:d.split("|")[0]}),add,btn("聞く",()=>speak(k)));
+}
+function word(k,phrase){
+ const d=C.dict[k];if(!d)return;speak(k);
+ pop.replaceChildren(...phrase?[entry(phrase,C.phrases[phrase]),h("hr")]:[],entry(k,d),btn("閉じる",()=>pop.hidden=true));
  pop.hidden=false;
 }
 
+const ACTS=["quiz","match","order","gap"],ACT_NAMES=["問題","組み合わせ","並べかえ","リスニング"];
+const pid=(a,g=grp,c=ch)=>`${c}:${g}:${a}`;
+const isDone=p=>p&&(!p.done||p.done.length>=p.total);
+const store=()=>{try{localStorage.geoProg=JSON.stringify(prog)}catch{}};
+function record(a,score,total){const id=pid(a);if(!prog[id]||score>=prog[id].best)prog[id]={best:score,total};store()}
+function progressBar(i){
+ const groups=prog[i+":n"];if(!groups)return[];
+ let n=0;for(let g=0;g<groups;g++)n+=ACTS.filter(a=>isDone(prog[pid(a,g,i)])).length;
+ return h("i",{className:"bar"},h("i",{style:`width:${100*n/(groups*4)}%`}));
+}
 function home(){
  stop();pop.hidden=true;C=null;
  app.replaceChildren(h("header",{},h("div",{className:"globe"}),h("h1",{innerHTML:"Junior High<br>Geography"}),h("p",{textContent:"章を選んでください"})),
- h("main",{},h("div",{className:"row"},btn(`単語帳（今日の復習：${Object.values(list).filter(w=>w.ja&&w.due<=Date.now()).length}）`,study,"main")),h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.ariaLabel=`第${i+1}章 ${c?c.ja:"準備中"}`;return b}))));
+ h("main",{},h("div",{className:"row"},btn(`単語帳（今日の復習：${Object.values(list).filter(w=>w.ja&&w.due<=Date.now()).length}）`,study,"main")),h("div",{className:"grid"},Array.from({length:40},(_,i)=>{const c=CHAPTERS[i],b=btn(i+1,()=>open(i),c?"open":"");b.disabled=!c;b.append(...[progressBar(i)].flat());b.ariaLabel=`第${i+1}章 ${c?c.ja:"準備中"}`;return b}))));
 }
 const getJSON=async f=>{const r=await fetch(f,{cache:"no-cache"});if(!r.ok)throw Error(f+" not found");return r.json()};
 const fail=e=>app.replaceChildren(h("main",{},h("p",{textContent:location.protocol=="file:"?"Open this app from its GitHub Pages address. Chapter files cannot load when index.html is opened directly.":"Could not load the chapter: "+e.message})));
@@ -119,8 +147,8 @@ function study(){
 }
 async function open(i){
  try{const d=await getJSON(CHAPTERS[i].file);
-  C={dict:d.words,parts:d.parts.map(p=>[p.title,p.lines]),groups:d.review.map(g=>({from:g.from-1,to:g.to-1,quiz:g.questions.map(q=>[q.q,q.ja,q.options]),vocab:g.matching,gaps:g.gaps}))};
-  ch=i;part=grp=0;mode="read";render()}catch(e){fail(e)}
+  C={dict:d.words,phrases:d.phrases||{},parts:d.parts.map(p=>[p.title,p.lines]),groups:d.review.map(g=>({from:g.from-1,to:g.to-1,quiz:g.questions.map(q=>[q.q,q.ja,q.options]),vocab:g.matching,gaps:g.gaps}))};
+  ch=i;part=grp=0;mode="read";prog[i+":n"]=C.groups.length;store();render()}catch(e){fail(e)}
 }
 const tabs=(names,cur,pick)=>h("nav",{},names.map((n,i)=>btn(n,()=>pick(i),i==cur?"on":"")));
 function render(){
@@ -140,36 +168,47 @@ function read(main,top){
  sel.value=voice()?.name;sel.hidden=!!A.lines[textOf(lines[0])];
  const slow=btn("ゆっくり",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
  main.append(h("div",{className:"panel"},h("h2",{textContent:title}),els,h("div",{className:"row"},btn("全部聞く",()=>all(0),"main"),btn("止める",stop),slow,sel)),
- h("p",{lang:"ja",textContent:"単語をタップすると意味が見られます。"}));
+ h("p",{lang:"ja",textContent:"単語をタップすると意味が見られます。点線の単語は、まとまりの意味も見られます。"}));
  if(part<C.parts.length-1)main.append(btn("次のパートへ",()=>{part++;render()},"main"));
 }
 function review(main,top){
  const g=C.groups[grp],lines=C.parts.slice(g.from,g.to+1).flatMap(p=>p[1]);
- const acts=["quiz","match","order","gap"],box=h("div",{className:"panel"});
- top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(["問題","組み合わせ","並べかえ","リスニング"],acts.indexOf(act),i=>{act=acts[i];render()}));
+ const box=h("div",{className:"panel"});
+ top.append(tabs(C.groups.map(g=>`${ch+1}-${g.from+1} to ${ch+1}-${g.to+1}`),grp,i=>{grp=i;render()}),tabs(ACT_NAMES.map((n,i)=>n+(isDone(prog[pid(ACTS[i])])?" ✓":"")),ACTS.indexOf(act),i=>{act=ACTS[i];render()}));
+ const p=prog[pid(act)];
+ if(p)main.append(h("p",{lang:"ja",textContent:p.done?`正解した文：${p.done.length} / ${p.total}`:`これまでの最高：${p.best} / ${p.total}`}));
  main.append(box);
  if(act=="quiz")quiz(box,g);else if(act=="match")match(box,g);else if(act=="gap")gapFill(box,g,lines);else order(box,lines);
 }
 function quiz(box,g){
  const text=h("article",{className:"passage"},C.parts.slice(g.from,g.to+1).map(p=>h("p",{textContent:p[1].map(textOf).join(" ")}))),tg=btn("本文を見る",()=>{text.hidden=!text.hidden;tg.textContent=text.hidden?"本文を見る":"本文をかくす"});
- text.hidden=true;let n=0,score=0;const q=h("div");box.append(tg,text,h("hr"),q);
+ text.hidden=true;let n=0,score=0,qs=g.quiz,full=true,wrong=[];const q=h("div");box.append(tg,text,h("hr"),q);
  (function next(){
-  if(n==g.quiz.length)return q.replaceChildren(h("p",{className:"big",textContent:`${n}問中${score}問正解`}),btn("もう一度",render,"main"));
-  const [en,ja,opts]=g.quiz[n],j=h("p",{lang:"ja",textContent:ja,hidden:true});let done=false;
+  if(n==qs.length){
+   if(full)record("quiz",score,n);
+   const again=wrong;
+   return q.replaceChildren(h("p",{className:"big",textContent:`${n}問中${score}問正解`}),...again.length?[btn("間違えた問題をもう一度",()=>{qs=again;wrong=[];full=false;n=score=0;next()},"main")]:[],btn("全部もう一度",render));
+  }
+  const item=qs[n],[en,ja,opts]=item,j=h("p",{lang:"ja",textContent:ja,hidden:true});let done=false;
   const nx=btn("次へ",()=>{n++;next()},"main");nx.hidden=true;
-  q.replaceChildren(h("p",{lang:"ja",textContent:"英語の質問を読んで、正しい答えを一つ選びましょう。"}),h("p",{textContent:`${n+1} / ${g.quiz.length}問`}),h("p",{className:"big",textContent:en}),btn("日本語",()=>j.hidden=!j.hidden),j,
-  ...shuffle(opts).map(o=>{const b=btn(o,()=>{if(done)return;done=true;nx.hidden=false;if(o==opts[0]){score++;b.classList.add("ok")}else{b.classList.add("bad");[...q.querySelectorAll(".opt")].find(x=>x.textContent==opts[0]).classList.add("ok")}},"opt");return b}),nx);
+  q.replaceChildren(h("p",{lang:"ja",textContent:"英語の質問を読んで、正しい答えを一つ選びましょう。"}),h("p",{textContent:`${n+1} / ${qs.length}問`}),h("p",{className:"big",textContent:en}),btn("日本語",()=>j.hidden=!j.hidden),j,
+  ...shuffle(opts).map(o=>{const b=btn(o,()=>{if(done)return;done=true;nx.hidden=false;if(o==opts[0]){score++;b.classList.add("ok")}else{wrong.push(item);b.classList.add("bad");[...q.querySelectorAll(".opt")].find(x=>x.textContent==opts[0]).classList.add("ok")}},"opt");return b}),nx);
  })();
 }
-function match(box,g){
- const pairs=shuffle(g.vocab).slice(0,6);
- let left=6,picked;const msg=h("p",{textContent:"日本語のカードを、合う英語の横にドラッグしましょう。カードをタップしてから、わくをタップしてもできます。"});
+function match(box,g,only){
+ const pairs=only||shuffle(g.vocab).slice(0,6),wrong=new Set;
+ let left=pairs.length,picked;const msg=h("p",{textContent:"日本語のカードを、合う英語の横にドラッグしましょう。カードをタップしてから、わくをタップしてもできます。"});
  const slots=shuffle(pairs).map(([ja,en])=>{const s=h("button",{className:"slot",type:"button"});s.ja=ja;s.onclick=()=>picked&&drop(picked,s);return [h("div",{textContent:en}),s]});
  function drop(t,s){
   t.classList.remove("on");picked=null;
   if(s.done)return;
-  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){msg.textContent="全部正解です！";box.append(btn("新しい問題",render,"main"))}}
-  else{s.classList.add("bad");setTimeout(()=>s.classList.remove("bad"),600)}
+  if(t.textContent==s.ja){s.textContent=s.ja;s.done=true;s.classList.add("ok");t.remove();if(!--left){
+   const again=pairs.filter(([ja])=>wrong.has(ja));
+   if(!only)record("match",pairs.length-wrong.size,pairs.length);
+   msg.textContent=`全部できました！まちがえずにできた組：${pairs.length-wrong.size} / ${pairs.length}`;
+   if(again.length)box.append(btn("間違えた組をもう一度",()=>{box.replaceChildren();match(box,g,again)},"main"));
+   box.append(btn("新しい問題",render))}}
+  else{wrong.add(t.textContent);s.classList.add("bad");setTimeout(()=>s.classList.remove("bad"),600)}
  }
  const tiles=shuffle(pairs).map(([ja])=>{const t=btn(ja,null,"tile");t.lang="ja";let x,y,moved;
   t.onpointerdown=e=>{x=e.clientX;y=e.clientY;moved=false;t.setPointerCapture(e.pointerId)};
@@ -180,14 +219,15 @@ function match(box,g){
  box.append(msg,h("div",{className:"row"},tiles),h("div",{className:"pair"},slots.flat()));
 }
 function order(box,lines){
- const pool=shuffle(lines.filter(l=>textOf(l).split(" ").length>2));let n=0;
+ const all=shuffle(lines.filter(l=>textOf(l).split(" ").length>2)),done=new Set(prog[pid("order")]?.done);
+ const todo=all.filter(l=>!done.has(textOf(l))),pool=todo.length?todo:all;let n=0;
  (function next(){
   stop();const line=pool[n%pool.length],want=textOf(line);
   const ans=h("div",{className:"row drop"}),bank=h("div",{className:"row"}),msg=h("p",{role:"status"});
   let words=shuffle(want.split(" "));if(words.join(" ")==want)words.reverse();
   bank.append(...words.map(w=>{const b=btn(w,()=>{(b.parentNode==bank?ans:bank).append(b);msg.textContent=msg.className=""});return b}));
   box.replaceChildren(h("p",{textContent:"単語を正しい順番にタップしましょう。もう一度タップすると元にもどります。"}),btn("文を聞く",()=>speak(line)),ans,bank,
-  h("div",{className:"row"},btn("答え合わせ",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"正解です！":"ちがいます。もう一度やってみましょう。";msg.className=ok?"ok":"bad"},"main"),btn("次の文へ",()=>{n++;next()})),msg);
+  h("div",{className:"row"},btn("答え合わせ",()=>{const ok=[...ans.children].map(b=>b.textContent).join(" ")==want;msg.textContent=ok?"正解です！":"ちがいます。もう一度やってみましょう。";msg.className=ok?"ok":"bad";if(ok){done.add(want);prog[pid("order")]={done:[...done],total:new Set(all.map(textOf)).size};store()}},"main"),btn("次の文へ",()=>{n++;next()})),msg);
  })();
 }
 function gapFill(box,g,lines){
@@ -207,13 +247,16 @@ function gapFill(box,g,lines){
   const row=h("div",{className:"line"},btn("▶",()=>speak(line,els)),h("div",{},els.map(e=>[e," "])));
   row.play=done=>speak(line,els,done);return row;
  });
- const msg=h("p",{role:"status"}),bank=h("p",{hidden:true});
+ const msg=h("p",{role:"status"}),bank=h("p",{hidden:true});let shown=false;
  bank.textContent=shuffle([...new Set(fields.map(f=>f.answer.toLowerCase()))]).join("  /  ");
- const check=()=>{let n=0;fields.forEach(f=>{const ok=key(f.value)==key(f.answer);n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${fields.length}問中${n}問正解`};
+ const check=()=>{let n=0;fields.forEach(f=>{const ok=key(f.value)==key(f.answer);n+=ok;f.classList.toggle("ok",ok);f.classList.toggle("bad",!ok)});msg.textContent=`${fields.length}問中${n}問正解`;retry.hidden=n==fields.length;
+  if(!shown&&fields.every(f=>f.value.trim()))record("gap",n,fields.length)};
+ const retry=btn("間違えた所をもう一度",()=>{const bad=fields.filter(f=>f.classList.contains("bad"));bad.forEach(f=>{f.value="";f.classList.remove("bad")});bad[0]?.focus();retry.hidden=true});
+ retry.hidden=true;
  const all=i=>rows[i]&&rows[i].play(()=>timers.push(setTimeout(()=>all(i+1),600)));
  const slow=btn("ゆっくり",()=>{set.rate=set.rate<.8?.85:.65;save();slow.className=set.rate<.8?"on":""},set.rate<.8?"on":"");
  box.append(h("p",{textContent:"英語を聞いて、ぬけている単語を入力しましょう。"}),h("div",{className:"row"},btn("全部聞く",()=>all(0),"main"),btn("止める",stop),slow,btn("単語のヒント",()=>bank.hidden=!bank.hidden)),bank,...rows,
- h("div",{className:"row"},btn("答え合わせ",check,"main"),btn("答えを見る",()=>fields.forEach(f=>{f.value=f.answer;f.classList.remove("bad")})),btn("もう一度",render)),msg);
+ h("div",{className:"row"},btn("答え合わせ",check,"main"),btn("答えを見る",()=>fields.forEach(f=>{shown=true;f.value=f.answer;f.classList.remove("bad")})),retry,btn("全部もう一度",render)),msg);
 }
 function words(main,redraw=render){
  const box=h("div",{className:"panel"});main.append(box);
