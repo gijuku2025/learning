@@ -8,8 +8,10 @@ body{background:#f6f0e1}
 .panel{background:rgba(255,255,255,.6)}
 #mural.ch1{background-image:url(mural-ch1.jpg);opacity:.6}
 #mural.home{background-image:url(mural-home.jpg);opacity:1}
+/* chapter screens fill the whole screen; the chapter page keeps its full picture */
+#mural:not(.home){background-position:center;background-size:cover}
 /* soften the top edge of the picture, mostly seen when the iPad is upright */
-@media(orientation:portrait){#mural{-webkit-mask-image:linear-gradient(transparent calc(100% - 56.2vw),#000 calc(100% - 44vw));mask-image:linear-gradient(transparent calc(100% - 56.2vw),#000 calc(100% - 44vw))}}
+@media(orientation:portrait){#mural.home{-webkit-mask-image:linear-gradient(transparent calc(100% - 56.2vw),#000 calc(100% - 44vw));mask-image:linear-gradient(transparent calc(100% - 56.2vw),#000 calc(100% - 44vw))}}
 .top{background:#f6f0e1}
 .grid button:disabled{opacity:1;color:#8494ab}`;
 const box=document.createElement("div");
