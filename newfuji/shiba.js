@@ -1,93 +1,95 @@
 /* Shiba companion: add <script src="shiba.js"></script> before </body> */
 (()=>{
-const O="#f29c39",C="#fff1da",D="#321a0e",S=`stroke="${D}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-const E=(x,y,rx,ry,f,a="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${a}/>`;
-const P=(d,f="none",a="")=>`<path d="${d}" fill="${f}" ${S} ${a}/>`;
+const O="#d98a3d",C="#fff3df",D="#3a2418",S=`stroke="${D}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const E=(x,y,rx,ry,f,x2="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${x2}/>`;
+const P=(d,f="none",x="")=>`<path d="${d}" fill="${f}" ${S} ${x}/>`;
 const head=`<g class="head">
-<g class="ear">${P("M62 58Q50 26 58 6Q80 16 94 36Z",O)}<path d="M66 44L63 18L82 34Z" fill="${C}"/></g>
-<g class="ear r">${P("M138 58Q150 26 142 6Q120 16 106 36Z",O)}<path d="M134 44L137 18L118 34Z" fill="${C}"/></g>
-${P("M100 28C130 28 148 46 149 72Q160 86 146 90C138 108 120 116 100 116S62 108 54 90Q40 86 51 72C52 46 70 28 100 28Z",O)}
-<g class="face"><path d="M57 88C68 78 82 86 90 73Q100 62 110 73C118 86 132 78 143 88C134 104 118 112 100 112S66 104 57 88Z" fill="${C}"/>
-${E(80,52,7,4,C)}${E(120,52,7,4,C)}
-<g class="open"><g class="eyes">${E(80,67,5,6.5,D)}${E(120,67,5,6.5,D)}${E(82,64,1.8,1.8,"#fff")}${E(122,64,1.8,1.8,"#fff")}</g></g>
-<g class="joy">${P("M73 69Q80 60 87 69")}${P("M113 69Q120 60 127 69")}</g>
-<g class="shut">${P("M73 67Q80 73 87 67")}${P("M113 67Q120 73 127 67")}</g>
-<g class="mouth">${E(100,100,8,9,D)}</g>
-<g class="tongue">${P("M93 97Q94 110 100 110T107 97Z","#f47b72")}</g>
-${P("M90 81Q100 76 110 81Q107 90 100 91Q93 90 90 81Z",D)}${P("M100 91V95M84 93Q92 102 100 95Q108 102 116 93")}</g></g>`;
-const scarf=`<g>${P("M68 108Q100 122 132 108Q126 132 100 158Q74 132 68 108Z","#0d55b5")}${P("M130 109L154 104Q150 114 138 117L150 128Q136 130 128 116Z","#0d55b5")}<circle cx="100" cy="133" r="12" fill="none" stroke="#fff" stroke-width="2.5"/><text x="100" y="138.5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="'Zen Kaku Gothic New','Hiragino Sans',sans-serif">ゆ</text></g>`;
-const svg=`<svg viewBox="0 0 200 215" aria-hidden="true">
+<g class="earL">${P("M58 62Q52 30 62 14Q80 24 90 42Z",O)}<path d="M64 48L64 26L80 40Z" fill="${C}"/></g>
+<g>${P("M142 62Q148 30 138 14Q120 24 110 42Z",O)}<path d="M136 48L136 26L120 40Z" fill="${C}"/></g>
+${P("M100 34C136 34 154 58 154 80C162 92 140 116 100 116S38 92 46 80C46 58 64 34 100 34Z",O)}
+<path d="M50 88C62 80 76 84 86 76Q100 66 114 76C124 84 138 80 150 88C140 106 122 113 100 113S60 106 50 88Z" fill="${C}"/>
+${E(78,55,6,4,C)}${E(122,55,6,4,C)}
+<g class="open"><g class="eyes">${E(79,70,6,7,D)}${E(121,70,6,7,D)}${E(81,67,2,2,"#fff")}${E(123,67,2,2,"#fff")}</g></g>
+<g class="joy">${P("M72 72Q79 63 86 72")}${P("M114 72Q121 63 128 72")}</g>
+<g class="shut">${P("M72 70Q79 76 86 70")}${P("M114 70Q121 76 128 70")}</g>
+${E(100,85,8,5.5,D)}${P("M86 96Q93 102 100 94Q107 102 114 96")}
+<g class="tongue">${P("M93 100Q94 115 100 115T107 100Z","#f07f8d")}</g>
+<g class="mouth">${E(100,102,8,10,D)}</g></g>`;
+const svg=`<svg viewBox="0 0 200 190" aria-hidden="true">
+${E(100,180,70,7,"#071e3d22")}
 <g class="sit">
-<g class="tail">${P("M136 190C186 200 202 138 166 128C140 124 138 160 160 156C172 162 160 180 138 172Z",O)}<path d="M168 138Q188 150 176 174" fill="none" stroke="${C}" stroke-width="8" stroke-linecap="round"/></g>
-<g class="body">${P("M76 100C74 132 50 150 52 184Q54 204 76 204H124Q146 204 148 184C150 150 126 132 124 100Z",O)}
-<path d="M84 112Q100 122 116 112C122 140 110 162 110 180H90C90 162 78 140 84 112Z" fill="${C}"/>
-${P("M78 150L79 198Q68 200 68 207Q80 213 93 207Q94 199 89 197L91 152",C)}${P("M122 150L121 198Q132 200 132 207Q120 213 107 207Q106 199 111 197L109 152",C)}</g>
-${scarf}<g class="neck">${head}</g></g>
+<g class="tail">${P("M140 160C188 160 192 108 158 108C140 108 142 132 160 128C170 134 162 148 138 144Z",O)}</g>
+<g class="body">${P("M100 90C66 90 50 140 52 160Q54 178 74 178H126Q146 178 148 160C150 140 134 90 100 90Z",O)}
+${E(100,138,25,35,C)}${P("M86 140V174M114 140V174")}
+${E(84,174,14,8,C,S)}${E(116,174,14,8,C,S)}</g>${head}</g>
 <g class="bow">
-<g class="tail">${P("M160 112C142 76 188 58 190 90C190 112 170 108 176 94Q164 92 170 116Z",O)}</g>
-${P("M68 152C102 150 128 108 164 108Q192 118 180 150L184 204H166L154 162C132 162 110 192 80 192Z",O)}
-${P("M82 176L30 192Q12 208 36 208H60L104 188Z",C)}${E(174,204,14,6,C,S)}
-<g transform="translate(-2 84) scale(.82)">${scarf}${head}</g></g></svg>`;
+<g class="tail">${P("M158 86C150 48 194 44 188 72C184 90 168 82 176 70",O,'style="stroke-width:3"')}</g>
+${P("M70 128C100 122 130 84 164 82Q188 92 176 122L180 176H162L154 134C130 134 108 164 78 166Z",O)}
+${P("M80 150L28 170Q14 180 34 180H56L100 160Z",C)}${E(171,176,13,6,C,S)}
+<g transform="translate(-2 66) scale(.82)">${head}</g></g>
+</svg>`;
 const css=`
-:root{--dw:clamp(130px,19vw,180px)}
-#shiba{position:fixed;right:env(safe-area-inset-right);top:env(safe-area-inset-top);z-index:4;width:var(--dw);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-@media(max-width:599px){#shiba{width:105px}}
-@media(min-width:600px){main{padding-right:max(16px,calc(var(--dw) + 12px - max(0px,(100vw - 832px)/2)))}header{padding-right:calc(var(--dw) + 20px)}}
-#shiba button{all:unset;display:block;width:100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#shiba svg{display:block;width:100%;overflow:visible;transform-origin:50% 100%}
-#shiba .head,#shiba .ear,#shiba .tail,#shiba .body,#shiba .eyes{transform-box:fill-box;transform-origin:50% 90%;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-#shiba .face,#shiba .open,#shiba .neck{transition:transform .35s ease-out}
+#shiba{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:4;width:clamp(110px,22vw,170px)}
+#shiba button{all:unset;display:block;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#shiba button:focus-visible{outline:3px solid #ffd83d;border-radius:20px}
+#shiba svg{display:block;width:100%;overflow:visible}
+#shiba .x,#shibaBack{position:absolute;right:0;top:-6px;border-radius:50%;width:28px;height:28px;padding:0;line-height:1}
+#shibaBack{position:fixed;top:auto;bottom:8px;right:8px;width:42px;height:42px;font-size:22px;z-index:4}
+#shiba .say{position:absolute;bottom:100%;right:30%;background:#fff;border:2px solid #071e3d;border-radius:14px 14px 2px 14px;padding:2px 12px;white-space:nowrap;font-weight:600}
+#shiba .say:empty,#shiba .bow,#shiba .joy,#shiba .shut,#shiba .mouth{display:none}
+#shiba .head,#shiba .tail,#shiba .body,#shiba .earL,#shiba .eyes{transform-box:fill-box;transform-origin:50% 90%;transition:transform .3s}
 #shiba .eyes{transform-origin:center;transition:transform .08s}
 #shiba .blink .eyes{transform:scaleY(.08)}
-#shiba .tail{transform-origin:10% 90%;animation:sway 3s ease-in-out infinite alternate}
+#shiba .tail{transform-origin:15% 85%}
 #shiba .body{animation:breathe 3.6s ease-in-out infinite}
-#shiba .bow,#shiba .joy,#shiba .shut,#shiba .mouth{display:none}
-#shiba .happy .tail,#shiba .stretch .tail{animation:sway .22s ease-in-out infinite alternate}
-#shiba .happy svg{animation:hop .6s ease-in-out 2}
-#shiba .stretch svg{animation:settle .5s ease-out}
+#shiba .happy .tail,#shiba .stretch .tail{animation:wag .25s ease-in-out infinite alternate}
+#shiba .happy svg{animation:hop .5s 2}
 #shiba .happy .open,#shiba .sleep .open,#shiba .yawn .open,#shiba .stretch .open,#shiba .yawn .tongue{display:none}
 #shiba .happy .joy,#shiba .stretch .joy,#shiba .sleep .shut,#shiba .yawn .shut,#shiba .yawn .mouth{display:inline}
 #shiba .stretch .sit{display:none}#shiba .stretch .bow{display:inline}
 #shiba .tilt .sit .head{transform:rotate(14deg)}
-#shiba .yawn .sit .head{transform:rotate(-8deg) translateY(-3px)}
-#shiba .sleep .sit .head{transform:translateY(12px) rotate(9deg)}
-#shiba .sleep .ear{transform:rotate(-14deg)}#shiba .sleep .ear.r{transform:rotate(14deg)}
-#shiba .twitch .ear.r{animation:sway .14s 4 alternate}
-#shiba .say{position:absolute;top:100%;right:25%;background:#fff;border:2px solid #071e3d;border-radius:14px 2px 14px 14px;padding:2px 12px;white-space:nowrap;font-weight:600}
-#shiba .say:empty{display:none}
-@keyframes breathe{50%{transform:scale(1.02,1.03)}}
-@keyframes sway{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
-@keyframes hop{20%{transform:scale(1.07,.92)}55%{transform:translateY(-18px) scale(.96,1.04)}85%{transform:scale(1.05,.95)}}
-@keyframes settle{0%{transform:scale(1.08,.86)}60%{transform:scale(.98,1.02)}}
-@media(prefers-reduced-motion:reduce){#shiba *{animation:none!important;transition:none!important}}`;
+#shiba .yawn .sit .head{transform:rotate(-7deg)}
+#shiba .sleep .sit .head{transform:translateY(14px) rotate(9deg)}
+#shiba .sleep .body{animation-duration:5.5s}
+#shiba .ear .earL{animation:wag .15s 4 alternate}
+#shiba .z{position:absolute;right:8%;top:5%;font-weight:800;color:#1256e8;opacity:0;pointer-events:none}
+#shiba .sleep~.z{animation:z 3s linear infinite}
+@keyframes breathe{50%{transform:scale(1.02,1.035)}}
+@keyframes wag{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes hop{40%{transform:translateY(-14px)}}
+@keyframes z{15%{opacity:1}to{opacity:0;transform:translate(14px,-45px) scale(1.7)}}
+@media(prefers-reduced-motion:reduce){#shiba *{animation:none!important;transition:none!important}#shiba .sleep~.z{opacity:1}}`;
 document.head.append(Object.assign(document.createElement("style"),{textContent:css}));
 const box=document.createElement("div");box.id="shiba";
-box.innerHTML=`<button type="button" aria-label="Pet the Shiba">${svg}</button><span class="say" role="status" lang="ja"></span>`;
-document.body.append(box);
-const dog=box.querySelector("button"),say=box.querySelector(".say");
+box.innerHTML=`<span class="say" role="status" lang="ja"></span><button type="button" class="dog" aria-label="Pet the Shiba">${svg}</button><span class="z" aria-hidden="true">Z z</span><button type="button" class="x" aria-label="Hide the dog">×</button>`;
+const back=Object.assign(document.createElement("button"),{id:"shibaBack",type:"button",textContent:"🐕",ariaLabel:"Show the dog"});
+document.body.append(box,back);
+const q=s=>box.querySelector(s),dog=q(".dog"),say=q(".say"),x=q(".x");
+const show=on=>{box.hidden=!on;back.hidden=on;try{localStorage.shiba=on?"":"off"}catch{}};
+let off=false;try{off=localStorage.shiba=="off"}catch{}
+show(!off);x.onclick=()=>show(false);back.onclick=()=>show(true);
 let state="",timer,sayT,last=Date.now(),taps=0;
 const talk=t=>{say.textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>say.textContent="",1800)};
-const act=(s,ms)=>{clearTimeout(timer);dog.classList.remove("happy","tilt","stretch","yawn","sleep","twitch");void dog.offsetWidth;state=s;if(s)dog.classList.add(s);if(ms)timer=setTimeout(()=>act(""),ms)};
+const act=(s,ms)=>{clearTimeout(timer);dog.classList.remove("happy","tilt","stretch","yawn","sleep","ear");void dog.offsetWidth;state=s;if(s)dog.classList.add(s);if(ms)timer=setTimeout(()=>act(""),ms)};
 dog.onclick=()=>{
  last=Date.now();
  if(state=="sleep"){act("tilt",1500);return talk("あ！おきた！")}
- const [s,t,ms]=[["happy","わん！",1300],["tilt","なに？",1600],["stretch","のびー",2600],["happy","がんばって！",1300]][taps++%4];
+ const [s,t,ms]=[["happy","わん！",1400],["tilt","なに？",1600],["stretch","のびー",2600],["happy","がんばって！",1600]][taps++%4];
  act(s,ms);talk(t);
 };
-const move=(sel,x,y)=>box.querySelectorAll(sel).forEach(e=>e.style.transform=`translate(${x}px,${y}px)`);
-/* watching: eyes lead, face and head follow */
-const notice=e=>{
- last=Date.now();
- if(state=="sleep"){if(!box.contains(e.target))act("yawn",1400);return}
- if(e.clientX==null)return;
- const r=dog.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height*.35,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/200),x=dx/d*k,y=dy/d*k;
- move(".open",x*3,y*2);move(".face",x*4,y*3);move(".neck",x*3,y*2);
+const wake=e=>{last=Date.now();if(state=="sleep"&&!(e.target instanceof Node&&box.contains(e.target)))act("yawn",1400)};
+["pointerdown","keydown","scroll","pointermove"].forEach(n=>addEventListener(n,wake,{passive:true}));
+/* watching: eyes and head follow the pointer or finger */
+const look=e=>{
+ if(state=="sleep")return;
+ const r=dog.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height*.35,d=Math.hypot(dx,dy)||1,k=Math.min(1,d/150);
+ box.querySelectorAll(".open").forEach(g=>g.setAttribute("transform",`translate(${dx/d*k*4} ${dy/d*k*3})`));
 };
-["pointerdown","pointermove","keydown","scroll"].forEach(n=>addEventListener(n,notice,{passive:true}));
+addEventListener("pointermove",look,{passive:true});addEventListener("pointerdown",look,{passive:true});
 const blink=()=>{dog.classList.add("blink");setTimeout(()=>dog.classList.remove("blink"),130)};
 (function blinking(){setTimeout(()=>{blink();if(Math.random()<.2)setTimeout(blink,280);blinking()},2000+Math.random()*4000)})();
 (function antics(){setTimeout(()=>{
- if(!state&&!document.hidden){const [s,ms]=[["tilt",1500],["twitch",700],["stretch",2800],["yawn",1800],["happy",1300]][Math.random()*5|0];act(s,ms)}
+ if(!state&&!document.hidden){const [s,ms]=[["tilt",1500],["ear",700],["stretch",2800],["yawn",1800],["happy",1100]][Math.random()*5|0];act(s,ms)}
  antics()},9000+Math.random()*12000)})();
-setInterval(()=>{if(state!="sleep"&&Date.now()-last>40000){move(".neck,.face",0,0);act("sleep")}},2000);
+setInterval(()=>{if(state!="sleep"&&Date.now()-last>40000)act("sleep")},2000);
 })();
