@@ -12,7 +12,7 @@ body{background:#f6f0e1}
 #mural:not(.home){background-position:center;background-size:cover}
 /* soften the top edge of the picture, mostly seen when the iPad is upright */
 @media(orientation:portrait){#mural.home{-webkit-mask-image:linear-gradient(transparent calc(100% - 56.2vw),#000 calc(100% - 44vw));mask-image:linear-gradient(transparent calc(100% - 56.2vw),#000 calc(100% - 44vw))}}
-.top{background:#f6f0e1}
+.top{background:transparent}
 .grid button:disabled{opacity:1;color:#8494ab}`;
 const box=document.createElement("div");
 box.id="mural";box.ariaHidden="true";
